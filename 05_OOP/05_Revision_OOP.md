@@ -1,4 +1,4 @@
-# 🐍 Python Engineering --- 05. OOP Revision
+# 🐍 Python Engineering — 05. OOP Revision
 
 > **Purpose:** Fast but meaningful revision of Python Object-Oriented
 > Programming.
@@ -519,6 +519,21 @@ Conceptually:
 C → B → A → object
 ```
 
+Diamond inheritance:
+
+``` python
+class Base: pass
+class Left(Base): pass
+class Right(Base): pass
+class Child(Left, Right): pass
+
+print([cls.__name__ for cls in Child.__mro__])
+# ['Child', 'Left', 'Right', 'Base', 'object']
+```
+
+Inside `Left`, `super()` reaches `Right`: the next class in the MRO, not
+necessarily a parent.
+
 ------------------------------------------------------------------------
 
 # 🔀 19. Multiple Inheritance
@@ -896,8 +911,8 @@ hash values.\
 Objects whose equality-relevant state can change should generally not be
 used as dictionary keys because their hash relationship may become
 invalid.\
-Defining equality without a compatible hashing strategy can make
-instances unhashable.
+Defining `__eq__()` without `__hash__()` sets `__hash__` to `None`, which
+makes instances unhashable.
 
 ``` text
 a == b
@@ -1011,8 +1026,9 @@ Descriptor
 
 # 🔍 40. Data vs Non-Data Descriptors
 
-**A data descriptor defines `__set__()` or `__delete__()` in addition to
-`__get__()` and receives higher priority during attribute lookup.**\
+**A data descriptor defines `__set__()` and/or `__delete__()` (usually
+alongside `__get__()`) and receives higher priority during attribute
+lookup.**\
 A non-data descriptor normally defines only `__get__()` and can be
 overridden by an instance attribute of the same name.\
 This distinction explains subtle behaviour in properties, methods, and
@@ -1068,14 +1084,15 @@ Simplified mental model:
 ``` text
 obj.name
    ↓
-data descriptor?
-   ↓
+data descriptor on the class or its bases (MRO)?
+   ↓ no
 instance dictionary?
-   ↓
-non-data descriptor / class attribute?
-   ↓
-base classes?
-   ↓
+   ↓ no
+other attribute on the class or its bases (MRO)?
+(non-data descriptor or plain class attribute)
+   ↓ no
+__getattr__(), if defined
+   ↓ no
 AttributeError
 ```
 
@@ -1141,11 +1158,17 @@ It is especially useful for value-like domain objects where mutation
 would be undesirable.
 
 ``` python
+from dataclasses import dataclass
+
+
 @dataclass(frozen=True)
 class Point:
     x: int
     y: int
 ```
+
+A plain `@dataclass` compares by fields and is **not hashable**; a frozen
+one is hashable when all of its fields are.
 
 ------------------------------------------------------------------------
 
@@ -1355,7 +1378,7 @@ coupling.
 
 ------------------------------------------------------------------------
 
-# 🎯 57. SOLID --- Quick Revision
+# 🎯 57. SOLID — Quick Revision
 
 ``` text
 S → Single Responsibility Principle
@@ -1415,44 +1438,23 @@ concrete implementation details.
 
 # ⚡ 59. Critical Comparisons
 
-  -----------------------------------------------------------------------
-  Comparison                          Correct Mental Model
-  ----------------------------------- -----------------------------------
-  Class vs Object                     Definition/type vs runtime instance
-
-  State vs Behaviour                  Data vs actions
-
-  `self` vs `cls`                     Instance vs class
-
-  `__new__` vs `__init__`             Create/return vs initialize
-
-  Instance vs Class Attribute         Per-object vs class-level
-
-  Instance vs Class vs Static Method  `self` vs `cls` vs neither
-
-  Inheritance vs Composition          is-a vs has-a
-
-  `is` vs `==`                        Identity vs equality
-
-  `_name` vs `__name`                 Convention vs name mangling
-
-  `__str__` vs `__repr__`             User output vs developer
-                                      representation
-
-  ABC vs Protocol                     Explicit inheritance contract vs
-                                      structural interface
-
-  Mutable vs Immutable                Changeable state vs fixed value
-
-  Shallow vs Deep Copy                Nested references shared vs
-                                      recursively copied
-
-  Coupling vs Cohesion                Dependency strength vs
-                                      responsibility relatedness
-
-  Class vs Metaclass                  Instance creator/type vs class
-                                      creator
-  -----------------------------------------------------------------------
+| Comparison | Correct Mental Model |
+|---|---|
+| Class vs Object | Definition/type vs runtime instance |
+| State vs Behaviour | Data vs actions |
+| `self` vs `cls` | Instance vs class |
+| `__new__` vs `__init__` | Create/return vs initialize |
+| Instance vs Class Attribute | Per-object vs class-level |
+| Instance vs Class vs Static Method | `self` vs `cls` vs neither |
+| Inheritance vs Composition | is-a vs has-a |
+| `is` vs `==` | Identity vs equality |
+| `_name` vs `__name` | Convention vs name mangling |
+| `__str__` vs `__repr__` | User output vs developer representation |
+| ABC vs Protocol | Explicit inheritance contract vs structural interface |
+| Mutable vs Immutable | Changeable state vs fixed value |
+| Shallow vs Deep Copy | Nested references shared vs recursively copied |
+| Coupling vs Cohesion | Dependency strength vs responsibility relatedness |
+| Class vs Metaclass | Instance creator/type vs class creator |
 
 ------------------------------------------------------------------------
 

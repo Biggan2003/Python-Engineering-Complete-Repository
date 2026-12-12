@@ -109,7 +109,7 @@ Not BaseException
 |---|---|
 | ValueError | Correct type, wrong value |
 | TypeError | Wrong type |
-| IndexError | Invalid list index |
+| IndexError | Sequence index out of range |
 | KeyError | Missing dictionary key |
 | AttributeError | Missing attribute |
 | NameError | Variable not defined |
@@ -227,7 +227,7 @@ Use it for cleanup.
 file = None
 
 try:
-    file = open("data.txt")
+    file = open("data.txt", encoding="utf-8")
 
 finally:
     if file:
@@ -237,9 +237,11 @@ finally:
 Better:
 
 ```python
-with open("data.txt") as file:
+with open("data.txt", encoding="utf-8") as file:
     pass
 ```
+
+⚠️ Never `return` inside `finally`: it silently hides the active exception.
 
 ---
 
@@ -334,6 +336,13 @@ Low-level error
       ↓
 High-level error
 ```
+
+Two related tools:
+
+| Syntax | Effect |
+|---|---|
+| `raise NewError(...) from None` | Hides the original cause from the traceback |
+| `error.add_note("...")` | Adds context to the same exception (Python 3.11+) |
 
 ---
 
@@ -515,8 +524,10 @@ raise ExceptionGroup(
 Handle:
 
 ```python
-except* ValueError:
-    pass
+try:
+    raise ExceptionGroup("Failures", [ValueError("Bad value")])
+except* ValueError as group:
+    print(group.exceptions)
 ```
 
 ---
@@ -608,7 +619,7 @@ Each layer has a different responsibility.
 |---|---|
 | Login | AuthenticationError |
 | Banking | InsufficientBalanceError |
-| API | Timeout |
+| API | TimeoutError |
 | File Reader | FileNotFoundError |
 | JSON Config | JSONDecodeError |
 | Database | ConnectionError |

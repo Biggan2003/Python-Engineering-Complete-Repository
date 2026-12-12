@@ -670,6 +670,24 @@ The name can be rebound.
 
 Dynamic typing is convenient, but it also means you must understand the types of the objects flowing through your program.
 
+### Python is also strongly typed
+
+**Dynamic** describes *when* types are checked (at runtime). **Strong** describes *how strictly* they are treated: Python does not silently convert unrelated types for you.
+
+```python
+# "5" + 3        # TypeError: Python will not guess what you meant
+
+print(int("5") + 3)
+print("5" + str(3))
+```
+
+Output:
+
+```text
+8
+53
+```
+
 ---
 
 # 🔍 14. `type()`
@@ -1190,6 +1208,7 @@ print(type(age))
 Output:
 
 ```text
+Enter your age: 23
 <class 'str'>
 ```
 
@@ -1365,11 +1384,44 @@ They make dynamic strings easier to read than manually concatenating many pieces
 
 ---
 
-# ➕ 28. Assignment Operators
+# 🧮 28. Arithmetic Operators
+
+Arithmetic operators perform calculations on numbers.
+
+| Operator | Meaning | Example | Result |
+|---|---|---|---|
+| `+` | Addition | `10 + 3` | `13` |
+| `-` | Subtraction | `10 - 3` | `7` |
+| `*` | Multiplication | `10 * 3` | `30` |
+| `/` | True division | `10 / 3` | `3.3333333333333335` |
+| `//` | Floor division | `10 // 3` | `3` |
+| `%` | Remainder | `10 % 3` | `1` |
+| `**` | Power | `10 ** 3` | `1000` |
+
+### Two rules beginners often miss
+
+```python
+print(10 / 2)     # 5.0
+print(-10 // 3)   # -4
+```
+
+- `/` returns a `float` for ordinary numbers, even when the division is exact.
+- `//` rounds **down** (toward negative infinity), not toward zero.
+
+Some operators also work on other types: `+` joins strings and `*` repeats them.
+
+```python
+print("Py" + "thon")   # Python
+print("-" * 10)        # ----------
+```
+
+---
+
+# ➕ 29. Assignment Operators
 
 The basic assignment operator is:
 
-```python
+```text
 =
 ```
 
@@ -1422,7 +1474,7 @@ for ordinary numeric examples.
 
 ---
 
-# ⚖️ 29. Comparison Operators
+# ⚖️ 30. Comparison Operators
 
 Comparison operators compare values and produce a Boolean result.
 
@@ -1469,7 +1521,7 @@ The Boolean result can then be used by an `if` statement.
 
 ---
 
-# 🧠 30. Logical Operators
+# 🧠 31. Logical Operators
 
 Logical operators combine or modify conditions.
 
@@ -1551,7 +1603,7 @@ This behaviour becomes very useful later.
 
 ---
 
-# 🔍 31. Membership Operators
+# 🔍 32. Membership Operators
 
 Membership operators check whether a value is contained inside another object.
 
@@ -1586,7 +1638,7 @@ Later, membership will also be important with lists, sets, dictionaries, and oth
 
 ---
 
-# 🆔 32. Identity Operators
+# 🆔 33. Identity Operators
 
 Identity operators test whether two references point to the **same object**.
 
@@ -1654,7 +1706,7 @@ Do not use `is` as a general replacement for `==`.
 
 ---
 
-# 📊 33. Operator Categories
+# 📊 34. Operator Categories
 
 Python operators can be grouped by the type of operation they perform.
 
@@ -1703,7 +1755,7 @@ Understanding these categories makes Python expressions much easier to read.
 
 ---
 
-# 📐 34. Operator Precedence
+# 📐 35. Operator Precedence
 
 When an expression contains multiple operators, Python needs a rule for deciding **which operation should be evaluated first**.
 
@@ -1812,6 +1864,18 @@ For example:
 
 must have one deterministic interpretation.
 
+### Two precedence traps
+
+```python
+print(-2 ** 2)       # -4
+print(2 ** 3 ** 2)   # 512
+```
+
+- `**` binds tighter than a minus sign on its left, so `-2 ** 2` means `-(2 ** 2)`.
+- `**` groups from **right to left**, so `2 ** 3 ** 2` means `2 ** (3 ** 2)`. The other arithmetic operators group from left to right.
+
+`in`, `not in`, `is`, and `is not` share the same level as the comparison operators.
+
 ### 💡 Best Practice
 
 You do not need to memorize every precedence rule immediately.
@@ -1826,7 +1890,7 @@ Readable code is more important than showing off operator knowledge.
 
 ---
 
-# 🔑 35. Python Keywords
+# 🔑 36. Python Keywords
 
 Keywords are reserved words that have special meaning in Python's grammar.
 
@@ -1842,7 +1906,6 @@ assert
 async
 await
 break
-case
 class
 continue
 def
@@ -1859,7 +1922,6 @@ import
 in
 is
 lambda
-match
 nonlocal
 not
 or
@@ -1888,13 +1950,25 @@ import keyword
 print(keyword.kwlist)
 ```
 
+### Soft keywords
+
+`match`, `case`, `_`, and (from Python 3.12) `type` are **soft keywords**. They are special only in certain positions, so they are not in `keyword.kwlist` and can still be used as ordinary names.
+
+```python
+import keyword
+
+print(keyword.iskeyword("class"))      # True
+print(keyword.iskeyword("match"))      # False
+print(keyword.issoftkeyword("match"))  # True
+```
+
 ### 💡 Tip
 
 The keyword list can change between Python versions. `keyword.kwlist` checks the actual interpreter you are running.
 
 ---
 
-# 🧰 36. Built-in Functions
+# 🧰 37. Built-in Functions
 
 Python provides many functions that are available without importing a module first.
 
@@ -1945,7 +2019,7 @@ Do not try to memorize every built-in function at once. Understand the most comm
 
 ---
 
-# 🆔 37. `id()`
+# 🆔 38. `id()`
 
 `id()` returns an integer that identifies an object for the duration of that object's lifetime.
 
@@ -1967,7 +2041,7 @@ id() → Identity-related integer
 
 ---
 
-# 📦 38. Multiple Assignment
+# 📦 39. Multiple Assignment
 
 Python allows multiple names to be assigned in one statement.
 
@@ -1991,7 +2065,7 @@ This is useful when several related values are available together.
 
 ---
 
-# 🔄 39. Variable Swapping
+# 🔄 40. Variable Swapping
 
 Python allows variables to exchange their references without requiring a temporary variable.
 
@@ -2028,7 +2102,7 @@ This works because Python supports multiple assignment and unpacking.
 
 ---
 
-# 📦 40. Unpacking
+# 📦 41. Unpacking
 
 Unpacking means assigning values from an iterable to multiple names.
 
@@ -2054,7 +2128,7 @@ Python expects the number of values to match the number of target names unless e
 
 ---
 
-# ⭐ 41. Starred Unpacking
+# ⭐ 42. Starred Unpacking
 
 The `*` operator can collect multiple remaining values into a list.
 
@@ -2088,7 +2162,7 @@ This becomes especially useful when processing variable-length data.
 
 ---
 
-# 🔗 42. Chained Comparison
+# 🔗 43. Chained Comparison
 
 Python allows several comparisons to be written as a chain.
 
@@ -2117,7 +2191,7 @@ if 40 <= score <= 100:
 
 ---
 
-# 🧠 43. Truthiness
+# 🧠 44. Truthiness
 
 Python often needs to decide whether an object should be treated as **true or false in a Boolean context**.
 
@@ -2182,7 +2256,7 @@ if len(users) > 0:
 
 ---
 
-# 🧱 44. Python Block Structure
+# 🧱 45. Python Block Structure
 
 A Python block is a group of statements that belong together structurally.
 
@@ -2236,7 +2310,7 @@ This is why indentation is fundamental to Python syntax.
 
 ---
 
-# 🔄 45. Basic Function Foundation
+# 🔄 46. Basic Function Foundation
 
 A **function** is a reusable unit of code designed to perform a task.
 
@@ -2284,7 +2358,7 @@ Functions help reduce duplication and organize programs into reusable pieces.
 
 ---
 
-# 📦 46. Import Foundation
+# 📦 47. Import Foundation
 
 Python programs can use functionality from modules.
 
@@ -2326,7 +2400,7 @@ Modules and packages will be studied deeply in:
 
 ---
 
-# 🧪 47. Interactive Mode
+# 🧪 48. Interactive Mode
 
 Python can be used interactively from a terminal.
 
@@ -2361,7 +2435,7 @@ exit()
 
 ---
 
-# 📁 48. Script vs Interactive Mode
+# 📁 49. Script vs Interactive Mode
 
 ## Interactive Mode
 
@@ -2407,7 +2481,7 @@ Script → Build
 
 ---
 
-# 🧹 49. Python Coding Style
+# 🧹 50. Python Coding Style
 
 Readable code is easier to understand, debug, review, and maintain.
 
@@ -2437,7 +2511,7 @@ Professional Python development is not only about making code run. It is also ab
 
 ---
 
-# 📏 50. PEP 8 Foundation
+# 📏 51. PEP 8 Foundation
 
 **PEP 8** is Python's widely used style guide.
 
@@ -2465,7 +2539,7 @@ A consistent style reduces cognitive load. When every developer follows similar 
 
 ---
 
-# 🚨 51. Common Python Errors
+# 🚨 52. Common Python Errors
 
 Errors are not just failures. They are information about what Python detected while processing your program.
 
@@ -2575,7 +2649,7 @@ data = {"name": "Biggan"}
 
 ---
 
-# 🧠 52. Debugging Basics
+# 🧠 53. Debugging Basics
 
 **Debugging** means systematically finding and fixing the cause of incorrect program behaviour.
 
@@ -2642,7 +2716,7 @@ What change fixes the cause?
 
 ---
 
-# 🧪 53. `assert`
+# 🧪 54. `assert`
 
 `assert` is useful for checking assumptions during development.
 
@@ -2670,7 +2744,7 @@ Use explicit validation when a condition must always be enforced.
 
 ---
 
-# 📝 54. Python Naming Rules
+# 📝 55. Python Naming Rules
 
 A Python identifier generally:
 
@@ -2702,7 +2776,7 @@ Python needs a predictable way to distinguish identifiers from numbers, operator
 
 ---
 
-# 📐 55. Naming Conventions
+# 📐 56. Naming Conventions
 
 Python commonly follows these naming conventions:
 
@@ -2734,7 +2808,7 @@ The second version tells the reader what `4500` represents without requiring the
 
 ---
 
-# 🔤 56. Case Sensitivity
+# 🔤 57. Case Sensitivity
 
 Python is case-sensitive.
 
@@ -2765,7 +2839,7 @@ Although this is legal, avoid creating names that differ only by capitalization 
 
 ---
 
-# 🔬 57. Foundation Learning Experiment
+# 🔬 58. Foundation Learning Experiment
 
 Do not only read Python. Experiment with it.
 
@@ -2817,7 +2891,7 @@ Practice
 
 ---
 
-# 🎯 58. Complete Foundation Example
+# 🎯 59. Complete Foundation Example
 
 This small program combines several foundation concepts.
 
@@ -2878,7 +2952,7 @@ comments
 
 ---
 
-# 🎤 59. Interview Foundation Questions
+# 🎤 60. Interview Foundation Questions
 
 ## Q1. What is Python?
 
@@ -2928,7 +3002,7 @@ It means type information is associated with runtime objects and a name can be r
 
 ---
 
-# 📊 60. Foundation Quick Reference
+# 📊 61. Foundation Quick Reference
 
 | Concept | Quick Recall |
 |---|---|
@@ -2967,7 +3041,7 @@ It means type information is associated with runtime objects and a name can be r
 
 ---
 
-# 🧠 61. One-Minute Revision
+# 🧠 62. One-Minute Revision
 
 ```text
 PYTHON FOUNDATION
@@ -3031,7 +3105,7 @@ PYTHON FOUNDATION
 
 ---
 
-# 🧪 62. Foundation Practice Checklist
+# 🧪 63. Foundation Practice Checklist
 
 ```text
 ☑ Hello World
@@ -3106,7 +3180,7 @@ PYTHON FOUNDATION
 
 ---
 
-# 🚀 63. Foundation Completion
+# 🚀 64. Foundation Completion
 
 If you can comfortably understand this flow:
 

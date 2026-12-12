@@ -1,4 +1,4 @@
-# 🐍 Python Engineering --- 02. Core Python
+# 🐍 Python Engineering — 02. Core Python
 
 > **Goal:** Understand the core Python language features used in
 > everyday programming: strings, numbers, Boolean logic, `None`,
@@ -123,7 +123,7 @@ Python supports single, double, and triple quotes.
 ``` python
 single = 'Python'
 double = "Python"
-triple_single = """Python"""
+triple_single = '''Python'''
 triple_double = """Python"""
 ```
 
@@ -157,13 +157,13 @@ are especially useful for multiline text and docstrings.
 Escape sequences allow special characters to be represented inside
 strings.
 
-  Escape   Meaning
-  -------- --------------
-  `\n`     New line
-  `\t`     Tab
-  `\\`     Backslash
-  `\'`     Single quote
-  `\"`     Double quote
+| Escape | Meaning |
+|---|---|
+| `\n` | New line |
+| `\t` | Tab |
+| `\\` | Backslash |
+| `\'` | Single quote |
+| `\"` | Double quote |
 
 Example:
 
@@ -199,6 +199,16 @@ C:\Users\Biggan\Projects
 ```
 
 Raw strings are useful for Windows paths and regular expressions.
+
+### Limitation
+
+A raw string cannot end with an odd number of backslashes, because the
+last backslash would still escape the closing quote.
+
+``` python
+# path = r"C:\Users\"     # SyntaxError
+path = "C:\\Users\\"
+```
 
 ------------------------------------------------------------------------
 
@@ -759,6 +769,18 @@ A single string can contain characters from different writing systems.
 Encoding becomes important when converting between text and raw bytes;
 that topic belongs to a later chapter.
 
+### `len()` counts code points
+
+`len()` counts Unicode code points, which is not always the number of
+characters a person sees.
+
+``` python
+print(len("বাংলা"))   # 5
+```
+
+Here the vowel signs and the `ং` are separate code points, so the result
+is higher than the number of visible letter groups.
+
 ------------------------------------------------------------------------
 
 # 🔢 21. Numbers
@@ -783,15 +805,15 @@ complex_value = 2 + 3j
 
 # ➕ 22. Arithmetic Operators
 
-  Operator   Meaning          Example
-  ---------- ---------------- -----------
-  `+`        Addition         `10 + 3`
-  `-`        Subtraction      `10 - 3`
-  `*`        Multiplication   `10 * 3`
-  `/`        True division    `10 / 3`
-  `//`       Floor division   `10 // 3`
-  `%`        Remainder        `10 % 3`
-  `**`       Exponentiation   `10 ** 3`
+| Operator | Meaning | Example |
+|---|---|---|
+| `+` | Addition | `10 + 3` |
+| `-` | Subtraction | `10 - 3` |
+| `*` | Multiplication | `10 * 3` |
+| `/` | True division | `10 / 3` |
+| `//` | Floor division | `10 // 3` |
+| `%` | Remainder | `10 % 3` |
+| `**` | Exponentiation | `10 ** 3` |
 
 Example:
 
@@ -894,6 +916,17 @@ if number % 2 == 0:
     print("Even")
 ```
 
+### Negative numbers
+
+In Python the result of `%` takes the sign of the **divisor** (the right
+operand), so that `a == (a // b) * b + (a % b)` always holds for
+integers.
+
+``` python
+print(-10 % 3)    # 2
+print(10 % -3)    # -2
+```
+
 ------------------------------------------------------------------------
 
 # ⚡ 26. Exponentiation `**`
@@ -952,6 +985,20 @@ print(abs(a - b) < 1e-9)
 
 For exact decimal arithmetic, use the `decimal` module when appropriate.
 
+The standard library also provides a ready-made tolerant comparison:
+
+``` python
+import math
+
+print(math.isclose(0.1 + 0.2, 0.3))
+```
+
+Output:
+
+``` text
+True
+```
+
 ------------------------------------------------------------------------
 
 # 🧰 28. Useful Numeric Functions
@@ -973,6 +1020,20 @@ Output:
 20
 60
 ```
+
+### ⚠️ `round()` uses banker's rounding
+
+When a value is exactly halfway, `round()` chooses the nearest **even**
+number instead of always rounding up.
+
+``` python
+print(round(2.5))   # 2
+print(round(3.5))   # 4
+```
+
+Binary floating-point can also move a value slightly off the halfway
+point, so `round(2.675, 2)` gives `2.67`. Use `decimal` when the rounding
+rule matters, for example with money.
 
 ------------------------------------------------------------------------
 
@@ -1877,6 +1938,28 @@ Output:
 Not Found
 ```
 
+### ⚠️ A bare name is not a constant
+
+A plain name in a pattern **captures** the value instead of comparing
+with it.
+
+``` python
+NOT_FOUND = 404
+
+match 200:
+    case NOT_FOUND:      # matches anything and rebinds NOT_FOUND to 200
+        print("Matched", NOT_FOUND)
+```
+
+Output:
+
+``` text
+Matched 200
+```
+
+To compare with a constant, write the literal or use a dotted name such
+as `HTTPStatus.NOT_FOUND`.
+
 ------------------------------------------------------------------------
 
 # 🔗 61. Multiple Patterns with `|`
@@ -1973,8 +2056,8 @@ Output:
 On Y-axis at 5
 ```
 
-Here, `(0, y)` matches a two-item tuple whose first item is `0` and
-binds the second item to `y`.
+Here, `(0, y)` matches any two-item **sequence** (a tuple or a list, but not
+a string) whose first item is `0`, and binds the second item to `y`.
 
 ------------------------------------------------------------------------
 
@@ -2223,44 +2306,44 @@ Python's structural pattern matching feature, introduced in Python 3.10.
 
 # 📊 69. Core Python Quick Reference
 
-  Concept       Quick Recall
-  ------------- ------------------------------------
-  String        Immutable Unicode text sequence
-  Indexing      Access by position
-  Slicing       Extract a sequence portion
-  `len()`       Number of characters/items
-  `upper()`     Uppercase
-  `lower()`     Lowercase
-  `strip()`     Remove leading/trailing whitespace
-  `split()`     String → list
-  `join()`      Strings → string
-  `replace()`   Return replaced string
-  `find()`      Position or `-1`
-  `count()`     Count occurrences
-  `int`         Integer
-  `float`       Floating-point
-  `complex`     Complex number
-  `/`           True division
-  `//`          Floor division
-  `%`           Remainder
-  `**`          Exponentiation
-  `bool`        `True` / `False`
-  Truthiness    Boolean interpretation
-  `and`         Logical AND / short-circuit
-  `or`          Logical OR / short-circuit
-  `not`         Logical negation
-  `None`        No meaningful value
-  `if`          Conditional branch
-  `elif`        Additional branch
-  `else`        Alternative branch
-  `for`         Iterate over iterable
-  `while`       Repeat while truthy
-  `break`       Exit loop
-  `continue`    Skip current iteration
-  `pass`        Do nothing
-  `range()`     Integer progression
-  `match`       Pattern matching
-  `case _`      Wildcard / fallback
+| Concept | Quick Recall |
+|---|---|
+| String | Immutable Unicode text sequence |
+| Indexing | Access by position |
+| Slicing | Extract a sequence portion |
+| `len()` | Number of characters/items |
+| `upper()` | Uppercase |
+| `lower()` | Lowercase |
+| `strip()` | Remove leading/trailing whitespace |
+| `split()` | String → list |
+| `join()` | Strings → string |
+| `replace()` | Return replaced string |
+| `find()` | Position or `-1` |
+| `count()` | Count occurrences |
+| `int` | Integer |
+| `float` | Floating-point |
+| `complex` | Complex number |
+| `/` | True division |
+| `//` | Floor division |
+| `%` | Remainder |
+| `**` | Exponentiation |
+| `bool` | `True` / `False` |
+| Truthiness | Boolean interpretation |
+| `and` | Logical AND / short-circuit |
+| `or` | Logical OR / short-circuit |
+| `not` | Logical negation |
+| `None` | No meaningful value |
+| `if` | Conditional branch |
+| `elif` | Additional branch |
+| `else` | Alternative branch |
+| `for` | Iterate over iterable |
+| `while` | Repeat while truthy |
+| `break` | Exit loop |
+| `continue` | Skip current iteration |
+| `pass` | Do nothing |
+| `range()` | Integer progression |
+| `match` | Pattern matching |
+| `case _` | Wildcard / fallback |
 
 ------------------------------------------------------------------------
 

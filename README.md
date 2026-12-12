@@ -78,10 +78,17 @@ The goal is to understand **what Python does, why it behaves that way, how to us
 ====================================================================
 
 
+# 🚦 Current Status
+
+- ✅ **All 22 chapters** are written, each with full notes and a revision file.
+- ▶️ The revision files of chapters 21 and 22 are runnable Python programs.
+
+Open any chapter from the [roadmap](00_README/00_Python_Roadmap.md). Use **Python 3.12 or newer** to run the examples.
+
 # 📁 Project Structure
 
 ```text
-Python_Engineering/
+Python_Engineering_Master_Revision/
 │
 ├── README.md
 │
@@ -169,10 +176,12 @@ Python_Engineering/
 │   └── 20_Revision_Project_Structure.md
 │
 ├── 21_INTERVIEW_REVISION/
-│   └── 21_Interview_Revision.md
+│   ├── 21_Interview_Revision.md
+│   └── 21_Revision_Interview.py
 │
 └── 22_PYTHON_CODING_PRACTICE/
-    └── 22_Python_Coding_Practice.md
+    ├── 22_Python_Coding_Practice.md
+    └── 22_Revision_Python_Coding_Practice.py
 
 ```
 
@@ -217,6 +226,7 @@ Python_Engineering/
 │   ├── Indexing, Slicing & Unpacking
 │   ├── Nested Data Structures
 │   ├── Collection Methods
+│   ├── Comprehensions
 │   └── Choosing the Right Data Structure
 │
 ├── 04. Functions

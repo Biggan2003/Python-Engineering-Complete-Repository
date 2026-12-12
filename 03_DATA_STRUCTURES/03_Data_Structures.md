@@ -1,4 +1,4 @@
-# 🐍 Python Engineering --- 03. Python Data Structures
+# 🐍 Python Engineering — 03. Python Data Structures
 
 > **Goal:** Build a strong understanding of Python's built-in data
 > structures so you can confidently choose, manipulate, compare, and
@@ -95,7 +95,8 @@
 │   ├── sum()
 │   ├── sorted()
 │   ├── enumerate()
-│   └── zip()
+│   ├── zip()
+│   └── Comprehensions
 │
 └── Choosing the Right Data Structure
     ├── list
@@ -182,12 +183,12 @@ dict
 
 Their purposes are different.
 
-  Structure   Main Purpose           Mutable   Duplicates   Positional Access
-  ----------- -------------------- --------- ------------ -------------------
-  `list`      Ordered collection         Yes          Yes                 Yes
-  `tuple`     Fixed sequence              No          Yes                 Yes
-  `set`       Unique collection          Yes           No                  No
-  `dict`      Key-value mapping          Yes     Keys: No              By key
+| Structure | Main Purpose | Mutable | Duplicates | Positional Access |
+|---|---|---|---|---|
+| `list` | Ordered collection | Yes | Yes | Yes |
+| `tuple` | Fixed sequence | No | Yes | Yes |
+| `set` | Unique collection | Yes | No | No |
+| `dict` | Key-value mapping | Yes | Keys: No | By key |
 
 ### Quick Decision
 
@@ -777,6 +778,29 @@ sorted()
   → returns a new sorted list
 ```
 
+### Sorting with `key=`
+
+Both `sort()` and `sorted()` accept a `key` function that returns the
+value to sort by.
+
+``` python
+words = ["banana", "fig", "apple"]
+students = [("Alice", 85), ("Bob", 92), ("Charlie", 85)]
+
+print(sorted(words, key=len))
+print(sorted(students, key=lambda item: item[1], reverse=True))
+```
+
+Output:
+
+``` text
+['fig', 'apple', 'banana']
+[('Bob', 92), ('Alice', 85), ('Charlie', 85)]
+```
+
+Python's sort is **stable**: items with equal keys keep their original
+order, which is why Alice still comes before Charlie.
+
 ------------------------------------------------------------------------
 
 # 🔄 19. `reverse()`
@@ -1034,6 +1058,27 @@ rgb = (255, 128, 0)
 ```
 
 These values often represent a single logical record.
+
+### ⚠️ Immutable does not mean deeply immutable
+
+The tuple cannot change *which* objects it holds, but a mutable object
+inside it can still change.
+
+``` python
+data = ([1, 2], 3)
+
+data[0].append(4)
+
+print(data)
+```
+
+Output:
+
+``` text
+([1, 2, 4], 3)
+```
+
+Such a tuple is also not hashable, because the list inside it is not.
 
 ------------------------------------------------------------------------
 
@@ -1612,6 +1657,24 @@ print(student)
 
 The `age` value is replaced and `city` is added.
 
+### Merging with `|`
+
+Since Python 3.9, `|` creates a **new** merged dictionary and leaves both
+originals unchanged. When a key exists in both, the right side wins.
+
+``` python
+defaults = {"theme": "light", "size": 12}
+custom = {"theme": "dark"}
+
+print(defaults | custom)
+```
+
+Output:
+
+``` text
+{'theme': 'dark', 'size': 12}
+```
+
 ------------------------------------------------------------------------
 
 # 🗑️ 48. Dictionary `pop()`
@@ -1697,6 +1760,14 @@ For both:
 for key, value in student.items():
     print(key, value)
 ```
+
+### Order
+
+Dictionaries keep **insertion order**. This is guaranteed by the language
+since Python 3.7. Updating an existing key does not move it.
+
+Do not add or remove keys while looping over the same dictionary; Python
+raises `RuntimeError`. Loop over `list(student)` instead.
 
 ------------------------------------------------------------------------
 
@@ -1878,6 +1949,15 @@ names       marks
 
 `zip()` stops when the shortest iterable is exhausted.
 
+### Catching unequal lengths
+
+Silently dropping extra items can hide bugs. Since Python 3.10,
+`strict=True` raises `ValueError` when the lengths differ.
+
+``` python
+# list(zip([1, 2, 3], ["a", "b"], strict=True))   # ValueError
+```
+
 ------------------------------------------------------------------------
 
 # 🧠 56. `enumerate()` vs `zip()`
@@ -1910,7 +1990,108 @@ for name, mark in zip(names, marks):
 
 ------------------------------------------------------------------------
 
-# 🧊 57. Mutability
+# ⚡ 57. Comprehensions
+
+A **comprehension** builds a new collection from an iterable in one
+readable expression.
+
+### List comprehension
+
+Instead of:
+
+``` python
+squares = []
+
+for number in range(5):
+    squares.append(number ** 2)
+```
+
+write:
+
+``` python
+squares = [number ** 2 for number in range(5)]
+
+print(squares)
+```
+
+Output:
+
+``` text
+[0, 1, 4, 9, 16]
+```
+
+### Structure
+
+``` text
+[ expression   for item in iterable   if condition ]
+       │                 │                  │
+   what to keep     where from        optional filter
+```
+
+### Filtering vs choosing
+
+An `if` at the **end** filters items out. An `if ... else` at the
+**start** keeps every item and chooses its value.
+
+``` python
+numbers = [1, 2, 3, 4]
+
+print([n for n in numbers if n % 2 == 0])
+print(["even" if n % 2 == 0 else "odd" for n in numbers])
+```
+
+Output:
+
+``` text
+[2, 4]
+['odd', 'even', 'odd', 'even']
+```
+
+### Dictionary and set comprehensions
+
+``` python
+names = ["Alice", "Bob", "Charlie"]
+
+print({name: len(name) for name in names})
+print({len(name) % 2 for name in names})
+```
+
+Output:
+
+``` text
+{'Alice': 5, 'Bob': 3, 'Charlie': 7}
+{1}
+```
+
+### Nested comprehension
+
+The `for` parts are read in the same order as normal nested loops.
+
+``` python
+matrix = [[1, 2], [3, 4]]
+
+print([value for row in matrix for value in row])
+```
+
+Output:
+
+``` text
+[1, 2, 3, 4]
+```
+
+### There is no tuple comprehension
+
+`(n ** 2 for n in range(5))` creates a **generator**, which produces values
+lazily. Use `tuple(...)` around it when you need a tuple.
+
+### Tip
+
+Use a comprehension to **build a collection**. If the logic needs several
+conditions, side effects, or error handling, a normal loop is clearer.
+
+------------------------------------------------------------------------
+
+# 🧊 58. Mutability
 
 Mutability means whether an existing object can be changed after
 creation.
@@ -1956,7 +2137,7 @@ is invalid because strings are immutable.
 
 ------------------------------------------------------------------------
 
-# 🧬 58. Aliasing
+# 🧬 59. Aliasing
 
 Two variables can refer to the same object.
 
@@ -1991,7 +2172,7 @@ b ─────┘
 
 ------------------------------------------------------------------------
 
-# 🆚 59. Equality vs Identity
+# 🆚 60. Equality vs Identity
 
 `==` compares values.
 
@@ -2023,7 +2204,7 @@ is → "Are these the exact same object?"
 
 ------------------------------------------------------------------------
 
-# 📋 60. Shallow Copy
+# 📋 61. Shallow Copy
 
 A shallow copy creates a new outer collection but keeps references to
 nested objects.
@@ -2062,7 +2243,7 @@ copy ─────→ outer list B
 
 ------------------------------------------------------------------------
 
-# 🧬 61. Deep Copy
+# 🧬 62. Deep Copy
 
 A deep copy recursively copies nested objects.
 
@@ -2098,7 +2279,7 @@ expensive and sometimes unnecessary.
 
 ------------------------------------------------------------------------
 
-# #️⃣ 62. Hashability
+# #️⃣ 63. Hashability
 
 A hashable object has a hash value that remains stable during its
 lifetime and can be used by hash-based structures.
@@ -2126,7 +2307,7 @@ Lists and sets are mutable and therefore unhashable.
 
 ------------------------------------------------------------------------
 
-# ⚙️ 63. Why Hashing Matters
+# ⚙️ 64. Why Hashing Matters
 
 Hashing allows dictionaries and sets to perform efficient average-case
 lookup.
@@ -2152,20 +2333,25 @@ and sets, but understanding this model helps explain their performance.
 
 ------------------------------------------------------------------------
 
-# 📊 64. Basic Complexity Intuition
+# 📊 65. Basic Complexity Intuition
 
 Typical average-case behaviour:
 
-  Operation                 List      Set                Dict
-  --------------------- -------- -------- -------------------
-  Index access              O(1)      N/A                 N/A
-  Membership                O(n)   O(1)\*              O(1)\*
-  Append                  O(1)\*   O(1)\*              O(1)\*
-  Search by value           O(n)   O(1)\*   Key lookup O(1)\*
-  Insert at beginning       O(n)      N/A              O(1)\*
+| Operation | List | Set | Dict |
+|---|---|---|---|
+| Index access | O(1) | N/A | N/A |
+| Membership (`in`) | O(n) | O(1)\* | O(1)\* (keys) |
+| Add one item | O(1)\* (`append`) | O(1)\* (`add`) | O(1)\* (new key) |
+| Lookup by key | N/A | N/A | O(1)\* |
+| Search by value | O(n) | O(1)\* | O(n) |
+| Insert at beginning | O(n) | N/A | N/A |
+| Remove from end (`pop()`) | O(1) | N/A | N/A |
 
-`*` indicates typical average-case behaviour rather than an
-unconditional guarantee.
+`*` indicates average-case (hashing) or amortized (`append`) behaviour
+rather than an unconditional guarantee for every single operation.
+
+Sets and dictionaries have no "beginning" to insert at: a new item is
+simply added.
 
 ### Why should you care?
 
@@ -2188,7 +2374,7 @@ performance.
 
 ------------------------------------------------------------------------
 
-# 🧠 65. Choosing a List
+# 🧠 66. Choosing a List
 
 Use a list when:
 
@@ -2212,7 +2398,7 @@ A task list naturally maps to a Python list.
 
 ------------------------------------------------------------------------
 
-# 🧠 66. Choosing a Tuple
+# 🧠 67. Choosing a Tuple
 
 Use a tuple when:
 
@@ -2232,7 +2418,7 @@ The coordinate pair represents one fixed logical value.
 
 ------------------------------------------------------------------------
 
-# 🧠 67. Choosing a Set
+# 🧠 68. Choosing a Set
 
 Use a set when:
 
@@ -2256,7 +2442,7 @@ one entry.
 
 ------------------------------------------------------------------------
 
-# 🧠 68. Choosing a Dictionary
+# 🧠 69. Choosing a Dictionary
 
 Use a dictionary when:
 
@@ -2280,19 +2466,19 @@ positions.
 
 ------------------------------------------------------------------------
 
-# 🆚 69. List vs Tuple vs Set vs Dictionary
+# 🆚 70. List vs Tuple vs Set vs Dictionary
 
-  Requirement                  Best Starting Choice
-  ---------------------------- ----------------------
-  Ordered mutable collection   `list`
-  Fixed ordered collection     `tuple`
-  Unique collection            `set`
-  Key-value mapping            `dict`
-  Index-based access           `list` / `tuple`
-  Fast average membership      `set`
-  Fast average key lookup      `dict`
-  Duplicate values required    `list` / `tuple`
-  Unique values required       `set`
+| Requirement | Best Starting Choice |
+|---|---|
+| Ordered mutable collection | `list` |
+| Fixed ordered collection | `tuple` |
+| Unique collection | `set` |
+| Key-value mapping | `dict` |
+| Index-based access | `list` / `tuple` |
+| Fast average membership | `set` |
+| Fast average key lookup | `dict` |
+| Duplicate values required | `list` / `tuple` |
+| Unique values required | `set` |
 
 ### Important
 
@@ -2312,7 +2498,7 @@ Performance requirements
 
 ------------------------------------------------------------------------
 
-# 🧪 70. Practical Example --- Student Data
+# 🧪 71. Practical Example — Student Data
 
 Suppose we need to represent student records.
 
@@ -2371,7 +2557,7 @@ applications.
 
 ------------------------------------------------------------------------
 
-# 🔎 71. Practical Example --- Remove Duplicates
+# 🔎 72. Practical Example — Remove Duplicates
 
 Suppose:
 
@@ -2406,7 +2592,7 @@ requirement.
 
 ------------------------------------------------------------------------
 
-# 📊 72. Practical Example --- Frequency Counting
+# 📊 73. Practical Example — Frequency Counting
 
 Count how many times each value occurs.
 
@@ -2438,7 +2624,7 @@ This is one of the most important dictionary patterns in programming.
 
 ------------------------------------------------------------------------
 
-# 🗂️ 73. Practical Example --- Grouping
+# 🗂️ 74. Practical Example — Grouping
 
 Group students by department.
 
@@ -2473,9 +2659,9 @@ patterns like this.
 
 ------------------------------------------------------------------------
 
-# 🚨 74. Common Mistakes
+# 🚨 75. Common Mistakes
 
-## Mistake 1 --- Using `{}` for an empty set
+## Mistake 1 — Using `{}` for an empty set
 
 Wrong:
 
@@ -2493,7 +2679,7 @@ items = set()
 
 ------------------------------------------------------------------------
 
-## Mistake 2 --- Confusing `append()` and `extend()`
+## Mistake 2 — Confusing `append()` and `extend()`
 
 ``` python
 items = [1, 2]
@@ -2523,7 +2709,7 @@ Result:
 
 ------------------------------------------------------------------------
 
-## Mistake 3 --- Expecting `sort()` to return a list
+## Mistake 3 — Expecting `sort()` to return a list
 
 Wrong:
 
@@ -2547,7 +2733,7 @@ result = sorted(numbers)
 
 ------------------------------------------------------------------------
 
-## Mistake 4 --- Using `is` for value comparison
+## Mistake 4 — Using `is` for value comparison
 
 Usually:
 
@@ -2567,7 +2753,7 @@ Do not replace `==` with `is`.
 
 ------------------------------------------------------------------------
 
-## Mistake 5 --- Forgetting dictionary missing-key behaviour
+## Mistake 5 — Forgetting dictionary missing-key behaviour
 
 ``` python
 data["missing"]
@@ -2585,7 +2771,7 @@ when absence is expected.
 
 ------------------------------------------------------------------------
 
-## Mistake 6 --- Accidentally creating an alias
+## Mistake 6 — Accidentally creating an alias
 
 ``` python
 a = [1, 2, 3]
@@ -2602,7 +2788,7 @@ b = a.copy()
 
 ------------------------------------------------------------------------
 
-## Mistake 7 --- Using a list as a dictionary key
+## Mistake 7 — Using a list as a dictionary key
 
 This fails because lists are unhashable:
 
@@ -2620,7 +2806,7 @@ provided all tuple elements are hashable.
 
 ------------------------------------------------------------------------
 
-## Mistake 8 --- Assuming sets are indexable
+## Mistake 8 — Assuming sets are indexable
 
 Wrong:
 
@@ -2632,7 +2818,7 @@ A set has no positional indexing.
 
 ------------------------------------------------------------------------
 
-## Mistake 9 --- Modifying a collection while iterating over it
+## Mistake 9 — Modifying a collection while iterating over it
 
 This can produce unexpected behaviour.
 
@@ -2641,7 +2827,31 @@ copy/snapshot when modification is necessary.
 
 ------------------------------------------------------------------------
 
-# 🎤 75. Interview Perspective
+## Mistake 10 — Repeating a nested list with `*`
+
+``` python
+grid = [[0] * 3] * 2
+
+grid[0][0] = 1
+
+print(grid)
+```
+
+Output:
+
+``` text
+[[1, 0, 0], [1, 0, 0]]
+```
+
+Both rows are the **same** list object. Build separate rows instead:
+
+``` python
+grid = [[0] * 3 for _ in range(2)]
+```
+
+------------------------------------------------------------------------
+
+# 🎤 76. Interview Perspective
 
 ### Q1. What is the difference between a list and a tuple?
 
@@ -2766,43 +2976,45 @@ hash-based structures such as dictionaries and sets.
 
 ------------------------------------------------------------------------
 
-# 📊 76. Quick Reference Table
+# 📊 77. Quick Reference Table
 
-  Concept            Quick Recall
-  ------------------ ---------------------------
-  `list`             Ordered + mutable
-  `tuple`            Ordered + immutable
-  `set`              Unique elements
-  `dict`             Key → value mapping
-  `append()`         Add one object
-  `extend()`         Add iterable's elements
-  `insert()`         Add at position
-  `remove()`         Remove by value
-  `pop()`            Remove + return
-  `clear()`          Remove all elements
-  `sort()`           Sort list in place
-  `sorted()`         Return sorted result
-  `reverse()`        Reverse list in place
-  `add()`            Add set element
-  `discard()`        Safe set removal
-  `union()`          Combine unique values
-  `intersection()`   Common values
-  `difference()`     Left-only values
-  `get()`            Safe dictionary lookup
-  `update()`         Add/update multiple pairs
-  `keys()`           Dictionary keys
-  `values()`         Dictionary values
-  `items()`          Key-value pairs
-  `enumerate()`      Index + item
-  `zip()`            Pair corresponding items
-  `==`               Value equality
-  `is`               Object identity
-  `.copy()`          Shallow copy
-  `deepcopy()`       Recursive copy
+| Concept | Quick Recall |
+|---|---|
+| `list` | Ordered + mutable |
+| `tuple` | Ordered + immutable |
+| `set` | Unique elements |
+| `dict` | Key → value mapping |
+| `append()` | Add one object |
+| `extend()` | Add iterable's elements |
+| `insert()` | Add at position |
+| `remove()` | Remove by value |
+| `pop()` | Remove + return |
+| `clear()` | Remove all elements |
+| `sort()` | Sort list in place |
+| `sorted()` | Return sorted result |
+| `reverse()` | Reverse list in place |
+| `add()` | Add set element |
+| `discard()` | Safe set removal |
+| `union()` | Combine unique values |
+| `intersection()` | Common values |
+| `difference()` | Left-only values |
+| `get()` | Safe dictionary lookup |
+| `update()` | Add/update multiple pairs |
+| `keys()` | Dictionary keys |
+| `values()` | Dictionary values |
+| `items()` | Key-value pairs |
+| `enumerate()` | Index + item |
+| `zip()` | Pair corresponding items |
+| `[x for x in y]` | Comprehension: build a new collection |
+| `key=` | Choose the value to sort by |
+| `==` | Value equality |
+| `is` | Object identity |
+| `.copy()` | Shallow copy |
+| `deepcopy()` | Recursive copy |
 
 ------------------------------------------------------------------------
 
-# 🧠 77. One-Minute Revision
+# 🧠 78. One-Minute Revision
 
 ``` text
 LIST
@@ -2869,12 +3081,13 @@ ITERATION
 │
 ├── for
 ├── enumerate()
-└── zip()
+├── zip()
+└── Comprehensions
 ```
 
 ------------------------------------------------------------------------
 
-# 🧪 78. Practice Checklist
+# 🧪 79. Practice Checklist
 
 ``` text
 FOUNDATIONS
@@ -2961,6 +3174,7 @@ OBJECT BEHAVIOUR
 ITERATION
 ☐ enumerate()
 ☐ zip()
+☐ List / dict / set comprehensions
 
 SELECTION
 ☐ Choose list when order and mutation matter
@@ -2971,7 +3185,7 @@ SELECTION
 
 ------------------------------------------------------------------------
 
-# 🎯 79. Data Structures Completion Test
+# 🎯 80. Data Structures Completion Test
 
 Before moving to the next chapter, you should be able to explain these
 without simply memorizing syntax:

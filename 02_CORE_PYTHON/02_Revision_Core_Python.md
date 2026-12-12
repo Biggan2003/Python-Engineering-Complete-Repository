@@ -1,4 +1,4 @@
-# 🐍 Python Engineering --- 02. Core Python --- Revision
+# 🐍 Python Engineering — 02. Core Python — Revision
 
 > **Purpose:** This file is the fast-revision companion to
 > `02_Core_Python.md`.
@@ -644,6 +644,12 @@ number % 2 == 0 → even
 number % 2 != 0 → odd
 ```
 
+The result takes the sign of the divisor:
+
+``` python
+print(-10 % 3)   # 2
+```
+
 ------------------------------------------------------------------------
 
 # ⚡ 24. Exponentiation `**`
@@ -684,6 +690,17 @@ b = 0.3
 
 print(abs(a - b) < 1e-9)
 ```
+
+Shortcut and rounding trap:
+
+``` python
+import math
+
+print(math.isclose(0.1 + 0.2, 0.3))  # True
+print(round(2.5))                    # 2
+```
+
+`round()` sends exact halves to the nearest **even** number.
 
 ------------------------------------------------------------------------
 
@@ -1314,6 +1331,12 @@ Output:
 ``` text
 Y-axis: 5
 ```
+
+### Critical Trap
+
+A bare name in a pattern **captures** the value; it does not compare with
+an existing variable. Use a literal or a dotted name
+(`HTTPStatus.NOT_FOUND`) for constants.
 
 ------------------------------------------------------------------------
 

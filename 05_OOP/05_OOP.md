@@ -1,4 +1,4 @@
-# 🐍 Python Engineering --- 05. Object-Oriented Programming
+# 🐍 Python Engineering — 05. Object-Oriented Programming
 
 > **Purpose:** Learn Python Object-Oriented Programming from absolute
 > fundamentals to advanced Python object-model concepts.
@@ -263,8 +263,8 @@ Its state is represented by values associated with the object, while its
 behaviour is provided through methods and supported protocols.\
 Every object has an identity that distinguishes that particular object
 from other objects, even when two objects contain equal values.\
-In Python, essentially everything you work with at runtime---integers,
-strings, lists, functions, classes, and instances---is an object.
+In Python, essentially everything you work with at runtime — integers,
+strings, lists, functions, classes, and instances — is an object.
 
 Example:
 
@@ -834,20 +834,11 @@ print(MathUtils.add(10, 20))
 
 # 📊 19. Method Type Comparison
 
-  -----------------------------------------------------------------------
-  Method Type       Decorator         Automatic First   Main Use
-                                      Argument
-  ----------------- ----------------- ----------------- -----------------
-  Instance          None              `self`            Instance
-                                                        state/behaviour
-
-  Class             `@classmethod`    `cls`             Class state /
-                                                        alternative
-                                                        constructors
-
-  Static            `@staticmethod`   None              Utility related
-                                                        to class concept
-  -----------------------------------------------------------------------
+| Method Type | Decorator | Automatic First Argument | Main Use |
+|---|---|---|---|
+| Instance | None | `self` | Instance state/behaviour |
+| Class | `@classmethod` | `cls` | Class state / alternative constructors |
+| Static | `@staticmethod` | None | Utility related to class concept |
 
 Mental model:
 
@@ -1031,7 +1022,7 @@ class Dog(Animal):
 
 ------------------------------------------------------------------------
 
-# 🧠 25. Method Resolution Order --- MRO
+# 🧠 25. Method Resolution Order — MRO
 
 **Method Resolution Order (MRO) is the ordered sequence Python uses to
 search for methods and attributes across a class and its inheritance
@@ -1072,6 +1063,49 @@ A
 ↓
 object
 ```
+
+### The diamond case
+
+The MRO matters most when two parents share the same base class.
+
+``` python
+class Base:
+    def greet(self):
+        print("Base")
+
+
+class Left(Base):
+    def greet(self):
+        print("Left")
+        super().greet()
+
+
+class Right(Base):
+    def greet(self):
+        print("Right")
+        super().greet()
+
+
+class Child(Left, Right):
+    pass
+
+
+Child().greet()
+print([cls.__name__ for cls in Child.__mro__])
+```
+
+Output:
+
+``` text
+Left
+Right
+Base
+['Child', 'Left', 'Right', 'Base', 'object']
+```
+
+Inside `Left`, `super()` called `Right`, which is **not** a parent of
+`Left`. That is why `super()` means "next in the MRO", and why `Base` runs
+only once.
 
 ------------------------------------------------------------------------
 
@@ -1292,7 +1326,7 @@ detail for the caller.
 
 ------------------------------------------------------------------------
 
-# 🧱 34. Abstract Base Classes --- ABC
+# 🧱 34. Abstract Base Classes — ABC
 
 **An Abstract Base Class (ABC) is a class designed to define an
 interface or common contract that concrete subclasses are expected to
@@ -1308,6 +1342,7 @@ while still fitting Python's dynamic object model.
 Example:
 
 ``` python
+import math
 from abc import ABC, abstractmethod
 
 
@@ -1324,7 +1359,7 @@ class Circle(Shape):
         self.radius = radius
 
     def area(self):
-        return 3.14159 * self.radius ** 2
+        return math.pi * self.radius ** 2
 ```
 
 ------------------------------------------------------------------------
@@ -1667,7 +1702,7 @@ __repr__
 
 ------------------------------------------------------------------------
 
-# ⚖️ 45. Equality --- `__eq__`
+# ⚖️ 45. Equality — `__eq__`
 
 **`__eq__()` defines how two objects of a class should be compared for
 equality when using the `==` operator.**\
@@ -1694,9 +1729,13 @@ class Student:
         return self.student_id == other.student_id
 ```
 
+⚠️ Defining `__eq__()` without `__hash__()` makes Python set `__hash__`
+to `None`, so instances of this `Student` class cannot be put in a set or
+used as dictionary keys. The next section shows the fix.
+
 ------------------------------------------------------------------------
 
-# 🔐 46. Hashing --- `__hash__`
+# 🔐 46. Hashing — `__hash__`
 
 **Hashing converts an object into a hash value used by hash-based
 collections such as sets and dictionaries.**\
@@ -1705,8 +1744,8 @@ hashable, otherwise hash-based collections can behave incorrectly.\
 Mutable objects whose equality-relevant state can change should
 generally not be used as hash keys because changing their hash after
 insertion breaks collection invariants.\
-Python may make a class unhashable when a custom equality method is
-defined without a compatible hash implementation.
+Python makes a class unhashable when it defines `__eq__()` without also
+defining `__hash__()`.
 
 Example:
 
@@ -1716,9 +1755,26 @@ class User:
     def __init__(self, user_id):
         self.user_id = user_id
 
+    def __eq__(self, other):
+        if not isinstance(other, User):
+            return NotImplemented
+
+        return self.user_id == other.user_id
+
     def __hash__(self):
         return hash(self.user_id)
+
+
+print(len({User(1), User(1), User(2)}))
 ```
+
+Output:
+
+``` text
+2
+```
+
+`__eq__()` and `__hash__()` must be based on the **same** fields.
 
 Core rule:
 
@@ -1778,6 +1834,9 @@ class Point:
         self.y = y
 
     def __add__(self, other):
+        if not isinstance(other, Point):
+            return NotImplemented
+
         return Point(
             self.x + other.x,
             self.y + other.y
@@ -1788,7 +1847,19 @@ p1 = Point(2, 3)
 p2 = Point(4, 5)
 
 p3 = p1 + p2
+
+print(p3.x, p3.y)
 ```
+
+Output:
+
+``` text
+6 8
+```
+
+Returning `NotImplemented` lets Python try the other operand and then
+raise a clear `TypeError`, instead of failing with a confusing
+`AttributeError`.
 
 ------------------------------------------------------------------------
 
@@ -1925,19 +1996,21 @@ A simplified mental model:
 ``` text
 obj.name
    ↓
-data descriptor?
-   ↓
+data descriptor on the class or its bases (MRO)?
+   ↓ no
 instance dictionary?
-   ↓
-non-data descriptor / class attribute?
-   ↓
-base classes?
-   ↓
+   ↓ no
+other attribute on the class or its bases (MRO)?
+(non-data descriptor or plain class attribute)
+   ↓ no
+__getattr__(), if defined
+   ↓ no
 AttributeError
 ```
 
-This is a conceptual simplification; the exact lookup rules depend on
-the descriptor and class hierarchy.
+Base classes are not a separate last step: every "on the class" lookup
+already walks the full MRO. `__getattr__()` is called only when the normal
+lookup fails.
 
 ------------------------------------------------------------------------
 
@@ -1968,13 +2041,49 @@ class Descriptor:
         ...
 ```
 
+Working example — a reusable validator:
+
+``` python
+class Positive:
+
+    def __set_name__(self, owner, name):
+        self.name = name
+
+    def __get__(self, instance, owner):
+        if instance is None:
+            return self
+        return instance.__dict__[self.name]
+
+    def __set__(self, instance, value):
+        if value <= 0:
+            raise ValueError(f"{self.name} must be positive")
+        instance.__dict__[self.name] = value
+
+
+class Product:
+    price = Positive()
+
+    def __init__(self, price):
+        self.price = price
+
+
+print(Product(10).price)
+# Product(-5)   # ValueError: price must be positive
+```
+
+Output:
+
+``` text
+10
+```
+
 ------------------------------------------------------------------------
 
 # 🔍 55. Data vs Non-Data Descriptors
 
-**A data descriptor defines `__set__()` or `__delete__()` in addition to
-`__get__()` and has higher precedence than an instance dictionary entry
-during attribute lookup.**\
+**A data descriptor defines `__set__()` and/or `__delete__()` (usually
+alongside `__get__()`) and has higher precedence than an instance
+dictionary entry during attribute lookup.**\
 A non-data descriptor defines only `__get__()` and can be overridden by
 an instance attribute of the same name.\
 This distinction explains subtle but important behaviour in Python's
@@ -1985,7 +2094,7 @@ method-binding mechanism.
 
 ``` text
 Data descriptor
-→ __get__ + __set__ or __delete__
+→ __set__ and/or __delete__ (usually with __get__)
 → higher lookup priority
 
 Non-data descriptor
@@ -2127,6 +2236,24 @@ from dataclasses import dataclass
 class Point:
     x: int
     y: int
+```
+
+### Dataclasses and hashing
+
+| Declaration | `==` compares fields? | Hashable? |
+|---|---|---|
+| `@dataclass` | Yes | No |
+| `@dataclass(frozen=True)` | Yes | Yes, if all fields are hashable |
+| `@dataclass(eq=False)` | No (identity) | Yes (identity) |
+
+``` python
+print(len({Point(1, 2), Point(1, 2)}))
+```
+
+Output:
+
+``` text
+1
 ```
 
 ------------------------------------------------------------------------
@@ -2638,7 +2765,7 @@ Each class has a focused purpose
 
 # 🚨 80. Common OOP Mistakes
 
-## Mistake 1 --- Forgetting `self`
+## Mistake 1 — Forgetting `self`
 
 Wrong:
 
@@ -2660,7 +2787,7 @@ class Student:
 
 ------------------------------------------------------------------------
 
-## Mistake 2 --- Treating `__init__()` as the constructor itself
+## Mistake 2 — Treating `__init__()` as the constructor itself
 
 Remember:
 
@@ -2674,7 +2801,7 @@ __init__
 
 ------------------------------------------------------------------------
 
-## Mistake 3 --- Accidentally sharing mutable class state
+## Mistake 3 — Accidentally sharing mutable class state
 
 Avoid:
 
@@ -2696,7 +2823,7 @@ class Team:
 
 ------------------------------------------------------------------------
 
-## Mistake 4 --- Treating `_name` as private
+## Mistake 4 — Treating `_name` as private
 
 ``` python
 _name
@@ -2706,13 +2833,13 @@ is a convention, not strict access control.
 
 ------------------------------------------------------------------------
 
-## Mistake 5 --- Treating `__name` as security
+## Mistake 5 — Treating `__name` as security
 
 Name mangling is not encryption or security.
 
 ------------------------------------------------------------------------
 
-## Mistake 6 --- Using `is` for normal value comparison
+## Mistake 6 — Using `is` for normal value comparison
 
 Wrong:
 
@@ -2739,7 +2866,7 @@ for identity checks against `None`.
 
 ------------------------------------------------------------------------
 
-## Mistake 7 --- Overusing inheritance
+## Mistake 7 — Overusing inheritance
 
 Do not inherit merely to reuse a few methods.
 
@@ -2753,7 +2880,7 @@ If not, consider composition.
 
 ------------------------------------------------------------------------
 
-## Mistake 8 --- Overusing `global`
+## Mistake 8 — Overusing `global`
 
 Global mutable state often creates hidden dependencies.
 
@@ -2761,14 +2888,14 @@ Prefer explicit object state, parameters, and return values.
 
 ------------------------------------------------------------------------
 
-## Mistake 9 --- Writing huge classes
+## Mistake 9 — Writing huge classes
 
 A class containing database access, API requests, business logic,
 logging, email, and file processing is usually too broad.
 
 ------------------------------------------------------------------------
 
-## Mistake 10 --- Using advanced features unnecessarily
+## Mistake 10 — Using advanced features unnecessarily
 
 Do not use:
 
@@ -2940,56 +3067,56 @@ compatible hash values.
 
 # 📊 82. Quick Reference Table
 
-  Concept               Remember
-  --------------------- ----------------------------------------------
-  OOP                   Objects combine state + behaviour
-  Class                 Runtime type/definition
-  Object                Runtime instance/entity
-  Identity              Which exact object?
-  State                 Current object data
-  Behaviour             What object can do
-  `self`                Current instance
-  `__new__`             Instance creation stage
-  `__init__`            Instance initialization
-  `__del__`             Finalization hook; not deterministic cleanup
-  Instance attribute    Per-object state
-  Class attribute       Class-level state
-  Instance method       Receives `self`
-  Class method          Receives `cls`
-  Static method         No automatic `self`/`cls`
-  Inheritance           is-a relationship
-  Composition           has-a relationship
-  Polymorphism          Common interface, different behaviour
-  Duck typing           Behaviour-focused compatibility
-  Encapsulation         Controlled public API
-  `_name`               Internal convention
-  `__name`              Name mangling
-  Abstraction           Essential interface
-  ABC                   Explicit abstract contract
-  Protocol              Structural interface
-  `super()`             Next implementation in MRO
-  MRO                   Method lookup order
-  C3                    MRO algorithm
-  `@property`           Controlled attribute access
-  Dunder method         Python data-model hook
-  `__str__`             User-facing string
-  `__repr__`            Developer representation
-  `__eq__`              Equality
-  `__hash__`            Hashing
-  `__len__`             `len()` protocol
-  `__getitem__`         Indexing/subscription
-  `__iter__`            Iteration protocol
-  `__call__`            Make object callable
-  Descriptor            Controls attribute access
-  `__slots__`           Fixed slots / possible memory savings
-  Dataclass             Data-oriented class boilerplate reduction
-  `type`                Default metaclass + type inspection
-  Metaclass             Class whose instances are classes
-  `__init_subclass__`   Subclass creation hook
-  DI                    Inject dependencies from outside
-  Coupling              Degree of dependency
-  Cohesion              Relatedness of responsibilities
-  SOLID                 Professional design principles
+| Concept | Remember |
+|---|---|
+| OOP | Objects combine state + behaviour |
+| Class | Runtime type/definition |
+| Object | Runtime instance/entity |
+| Identity | Which exact object? |
+| State | Current object data |
+| Behaviour | What object can do |
+| `self` | Current instance |
+| `__new__` | Instance creation stage |
+| `__init__` | Instance initialization |
+| `__del__` | Finalization hook; not deterministic cleanup |
+| Instance attribute | Per-object state |
+| Class attribute | Class-level state |
+| Instance method | Receives `self` |
+| Class method | Receives `cls` |
+| Static method | No automatic `self`/`cls` |
+| Inheritance | is-a relationship |
+| Composition | has-a relationship |
+| Polymorphism | Common interface, different behaviour |
+| Duck typing | Behaviour-focused compatibility |
+| Encapsulation | Controlled public API |
+| `_name` | Internal convention |
+| `__name` | Name mangling |
+| Abstraction | Essential interface |
+| ABC | Explicit abstract contract |
+| Protocol | Structural interface |
+| `super()` | Next implementation in MRO |
+| MRO | Method lookup order |
+| C3 | MRO algorithm |
+| `@property` | Controlled attribute access |
+| Dunder method | Python data-model hook |
+| `__str__` | User-facing string |
+| `__repr__` | Developer representation |
+| `__eq__` | Equality |
+| `__hash__` | Hashing |
+| `__len__` | `len()` protocol |
+| `__getitem__` | Indexing/subscription |
+| `__iter__` | Iteration protocol |
+| `__call__` | Make object callable |
+| Descriptor | Controls attribute access |
+| `__slots__` | Fixed slots / possible memory savings |
+| Dataclass | Data-oriented class boilerplate reduction |
+| `type` | Default metaclass + type inspection |
+| Metaclass | Class whose instances are classes |
+| `__init_subclass__` | Subclass creation hook |
+| DI | Inject dependencies from outside |
+| Coupling | Degree of dependency |
+| Cohesion | Relatedness of responsibilities |
+| SOLID | Professional design principles |
 
 ------------------------------------------------------------------------
 

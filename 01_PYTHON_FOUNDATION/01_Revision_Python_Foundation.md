@@ -327,6 +327,10 @@ No types
 
 Python objects still have types.
 
+### Dynamic ≠ weak
+
+Python is **dynamically** typed (checked at runtime) and **strongly** typed (no silent conversion): `"5" + 3` raises `TypeError`.
+
 ---
 
 # 🔍 09. `type()`
@@ -1042,6 +1046,13 @@ and
 or
 ```
 
+### Traps
+
+```python
+print(-2 ** 2)       # -4   → -(2 ** 2)
+print(2 ** 3 ** 2)   # 512  → 2 ** (3 ** 2)
+```
+
 ### Best Practice
 
 Use parentheses when they make the intended calculation clearer:
@@ -1130,13 +1141,11 @@ Python allows:
 
 ```python
 a, b, c = 10, 20, 30
+
+print(a, b, c)
 ```
 
 Output:
-
-```python
-print(a, b, c)
-```
 
 ```text
 10 20 30
@@ -1214,7 +1223,6 @@ assert
 async
 await
 break
-case
 class
 continue
 def
@@ -1231,7 +1239,6 @@ import
 in
 is
 lambda
-match
 nonlocal
 not
 or
@@ -1255,6 +1262,8 @@ print(keyword.kwlist)
 ### Remember
 
 Do not use keywords as normal variable names.
+
+`match`, `case`, `_`, and (Python 3.12+) `type` are **soft keywords**: special only in certain positions, and not listed in `keyword.kwlist`.
 
 ---
 

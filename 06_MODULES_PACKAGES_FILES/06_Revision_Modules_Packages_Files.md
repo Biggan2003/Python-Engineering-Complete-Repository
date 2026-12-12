@@ -333,6 +333,8 @@ They require correct package execution context.
 from .models import User
 ```
 
+Run files that use relative imports as modules: `python -m app.users.services`, not `python app/users/services.py`.
+
 ---
 
 # 🔬 12. How Import Works
@@ -350,11 +352,11 @@ Reuse     Search sys.path
              ↓
           Find module
              ↓
-            Load
+    Create module object
              ↓
-          Execute
+    Store in sys.modules
              ↓
-      Store in sys.modules
+   Execute top-level code
              ↓
           Use module
 ```
@@ -365,7 +367,9 @@ Reuse     Search sys.path
 Import is not simply "open this .py file".
 ```
 
-Python's import system must locate, load, execute, and cache the module.
+Python's import system must locate the module, create it, store it in `sys.modules`, and then execute its code.
+
+Because caching happens **before** execution, a circular import sees a partially initialized module.
 
 ---
 
@@ -426,7 +430,7 @@ Understanding caching helps explain seemingly unexpected import behaviour during
 
 ```text
 First import
-→ Find → Load → Execute → Cache
+→ Find → Create → Cache → Execute
 
 Later import
 → Find in cache → Reuse
@@ -752,6 +756,14 @@ with open("students.csv", "w", newline="", encoding="utf-8") as file:
     writer.writerow(["Bob", 22])
 ```
 
+Read it back (every value is a **string**):
+
+```python
+with open("students.csv", "r", newline="", encoding="utf-8") as file:
+    for row in csv.DictReader(file):
+        print(row["name"], int(row["age"]))
+```
+
 ---
 
 # 🧾 30. JSON
@@ -781,6 +793,15 @@ Read:
 # Read JSON and convert it back into Python objects.
 with open("student.json", "r", encoding="utf-8") as file:
     data = json.load(file)
+```
+
+### Remember
+
+```text
+tuple             → comes back as list
+non-string key    → comes back as str
+set / datetime    → TypeError unless converted
+ensure_ascii=False → keeps Bangla and other text readable
 ```
 
 ---
@@ -925,7 +946,28 @@ Do not create folders merely to make the tree look complex. Each module/package 
 
 ---
 
-# 🎯 37. Real-Life Application Map
+# 📦 37. `pip`, Virtual Environments & Packaging
+
+```bash
+python -m venv .venv                        # create an isolated environment
+python -m pip install requests              # install a package
+python -m pip freeze > requirements.txt     # record exact versions
+python -m pip install -r requirements.txt   # recreate the setup
+python -m pip install -e .                  # install this project, editable
+```
+
+| Concept | Remember |
+|---|---|
+| `python -m pip` | Installs into the `python` you are using |
+| `.venv` | One per project; never commit it |
+| `requirements.txt` | Packages to install, often exact versions |
+| `pyproject.toml` | Standard description of the project |
+
+Activate on Windows PowerShell with `.venv\Scripts\Activate.ps1`; on Linux or macOS with `source .venv/bin/activate`.
+
+---
+
+# 🎯 38. Real-Life Application Map
 
 | Concept | Where You May Actually Use It |
 |---|---|
@@ -945,7 +987,7 @@ Do not create folders merely to make the tree look complex. Each module/package 
 
 ---
 
-# 🧪 38. Complete Practical Example
+# 🧪 39. Complete Practical Example
 
 ```python
 # Import json for reading and writing structured JSON data.
@@ -1064,7 +1106,7 @@ Entry Point
 
 ---
 
-# 🎤 39. Important Interview Questions
+# 🎤 40. Important Interview Questions
 
 ### 1. What is a module?
 
@@ -1127,7 +1169,7 @@ Because source code can be committed, copied, logged, or exposed, causing creden
 
 ---
 
-# 🧪 40. Final Self-Test — 35 Questions
+# 🧪 41. Final Self-Test — 35 Questions
 
 > **Rule:** Close this file and answer these from memory. If you cannot explain a question clearly, return to the detailed chapter.
 
@@ -1224,7 +1266,7 @@ Because source code can be committed, copied, logged, or exposed, causing creden
 
 ---
 
-# 🏁 41. Final Revision Map
+# 🏁 42. Final Revision Map
 
 ```text
 MODULES

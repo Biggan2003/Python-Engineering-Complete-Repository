@@ -1,4 +1,4 @@
-# 🐍 Python Engineering --- 04. Functions --- Revision
+# 🐍 Python Engineering — 04. Functions — Revision
 
 > **Purpose:** Fast revision of the complete Functions chapter.
 >
@@ -569,6 +569,9 @@ global
 
 Use it carefully.
 
+Without `global`, `count += 1` inside the function raises
+`UnboundLocalError`, because assignment makes `count` local.
+
 ------------------------------------------------------------------------
 
 # 🔗 19. `nonlocal`
@@ -948,6 +951,15 @@ multiply() remembers factor
 
 Closures are an important foundation for decorators.
 
+### Late binding trap
+
+``` python
+print([f() for f in [lambda: i for i in range(3)]])      # [2, 2, 2]
+print([f() for f in [lambda i=i: i for i in range(3)]])  # [0, 1, 2]
+```
+
+A closure remembers the **variable**, not its old value.
+
 ------------------------------------------------------------------------
 
 # 📤 31. Argument Unpacking
@@ -1316,32 +1328,32 @@ A: Parameters after it are keyword-only.
 
 # 📊 39. Quick Reference Table
 
-  Concept        Quick Recall
-  -------------- ---------------------------------------
-  `def`          Define function
-  `function()`   Call function
-  Parameter      Name in definition
-  Argument       Value in call
-  Positional     Matched by position
-  Keyword        Matched by name
-  Default        Used when omitted
-  `*args`        Extra positional → tuple
-  `**kwargs`     Extra keyword → dict
-  `return`       Result + exit
-  No return      `None`
-  LEGB           Local → Enclosing → Global → Built-in
-  `global`       Rebind global name
-  `nonlocal`     Rebind enclosing name
-  `lambda`       Compact anonymous function
-  Recursion      Function calls itself
-  Annotation     Type/documentation information
-  First-class    Function treated as object
-  Higher-order   Accepts/returns functions
-  Closure        Retains enclosing state
-  `/`            Positional-only
-  `*`            Keyword-only separator
-  `*iterable`    Positional unpacking
-  `**mapping`    Keyword unpacking
+| Concept | Quick Recall |
+|---|---|
+| `def` | Define function |
+| `function()` | Call function |
+| Parameter | Name in definition |
+| Argument | Value in call |
+| Positional | Matched by position |
+| Keyword | Matched by name |
+| Default | Used when omitted |
+| `*args` | Extra positional → tuple |
+| `**kwargs` | Extra keyword → dict |
+| `return` | Result + exit |
+| No return | `None` |
+| LEGB | Local → Enclosing → Global → Built-in |
+| `global` | Rebind global name |
+| `nonlocal` | Rebind enclosing name |
+| `lambda` | Compact anonymous function |
+| Recursion | Function calls itself |
+| Annotation | Type/documentation information |
+| First-class | Function treated as object |
+| Higher-order | Accepts/returns functions |
+| Closure | Retains enclosing state |
+| `/` | Positional-only |
+| `*` | Keyword-only separator |
+| `*iterable` | Positional unpacking |
+| `**mapping` | Keyword unpacking |
 
 ------------------------------------------------------------------------
 

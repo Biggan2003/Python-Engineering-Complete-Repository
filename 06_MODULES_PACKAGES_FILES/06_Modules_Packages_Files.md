@@ -74,7 +74,12 @@
 │   ├── Environment Variables
 │   └── Configuration
 │
-└── 10. Professional Practices
+├── 10. Dependencies & Packaging
+│   ├── pip
+│   ├── Virtual Environments
+│   └── pyproject.toml
+│
+└── 11. Professional Practices
     ├── Project Structure
     ├── Import Organization
     ├── Dependency Boundaries
@@ -627,6 +632,22 @@ Meaning:
 → parent package
 ```
 
+### ⚠️ Running a file that uses relative imports
+
+Running such a file directly fails:
+
+```text
+python app/users/services.py
+
+ImportError: attempted relative import with no known parent package
+```
+
+Run it as a module from the project root instead, so that Python knows its package:
+
+```bash
+python -m app.users.services
+```
+
 ---
 
 # 🔬 16. How Does `import` Actually Work?
@@ -647,14 +668,16 @@ Already loaded?
   ↓          ↓
 Reuse     Find module
              ↓
-           Load
+     Create module object
              ↓
-          Execute
+    Store in sys.modules
              ↓
-        Cache module
+   Execute top-level code
              ↓
-        Return module
+        Bind the name
 ```
+
+**Order matters:** the module is stored in `sys.modules` *before* its code runs. That is why a circular import finds a **partially initialized** module instead of looping forever. If execution fails, Python removes the entry again.
 
 ---
 
@@ -990,7 +1013,7 @@ Cleanup
 Without `with`:
 
 ```python
-file = open("data.txt", "r")
+file = open("data.txt", "r", encoding="utf-8")
 
 try:
     content = file.read()
@@ -1001,7 +1024,7 @@ finally:
 With `with`:
 
 ```python
-with open("data.txt", "r") as file:
+with open("data.txt", "r", encoding="utf-8") as file:
     content = file.read()
 ```
 
@@ -1149,6 +1172,28 @@ with open("students.csv", "w", newline="", encoding="utf-8") as file:
     writer.writerow(["Bob", 22])
 ```
 
+### Reading CSV
+
+`csv.DictReader` returns each row as a dictionary that uses the header row as keys.
+
+```python
+import csv
+
+with open("students.csv", "r", newline="", encoding="utf-8") as file:
+
+    for row in csv.DictReader(file):
+
+        # Every CSV value is read as a string, so convert numbers yourself.
+        print(row["name"], int(row["age"]) + 1)
+```
+
+Output:
+
+```text
+Alice 22
+Bob 23
+```
+
 ---
 
 # 🧾 38. JSON
@@ -1181,6 +1226,28 @@ with open("student.json", "r", encoding="utf-8") as file:
 
 print(data)
 ```
+
+### What JSON does not preserve
+
+```python
+import json
+
+print(json.loads(json.dumps({"point": (1, 2), 5: "five"})))
+print(json.dumps({"city": "ঢাকা"}))
+print(json.dumps({"city": "ঢাকা"}, ensure_ascii=False))
+```
+
+Output:
+
+```text
+{'point': [1, 2], '5': 'five'}
+{"city": "\u09a2\u09be\u0995\u09be"}
+{"city": "ঢাকা"}
+```
+
+- Tuples come back as **lists**, and non-string keys come back as **strings**.
+- Sets and `datetime` objects raise `TypeError` unless you convert them first.
+- Use `ensure_ascii=False` to keep non-English text readable.
 
 ---
 
@@ -1400,7 +1467,125 @@ Local Application
 
 ---
 
-# 🧪 46. Module Design Best Practices
+# 📦 46. `pip` and Dependency Installation
+
+**`pip` is Python's standard tool for installing third-party packages, by default from the Python Package Index (PyPI).**
+Running it as `python -m pip` guarantees that packages go into the environment of the `python` you are actually using.
+Projects record their dependencies in a file so that other people and servers can recreate the same setup.
+
+```bash
+python -m pip install requests            # install the latest version
+python -m pip install "requests>=2.31,<3" # install within a version range
+python -m pip list                        # show installed packages
+python -m pip uninstall requests          # remove a package
+```
+
+### Sharing dependencies
+
+```bash
+python -m pip freeze > requirements.txt
+python -m pip install -r requirements.txt
+```
+
+`pip freeze` records the exact version of **every** installed package, so run it inside a virtual environment.
+
+### 🚨 Security Rule
+
+Check the package name before installing. Attackers publish packages with names that look almost like popular ones, and installing a package can run its code.
+
+---
+
+# 🏝️ 47. Virtual Environments
+
+**A virtual environment is an isolated Python environment with its own installed packages.**
+Without one, every project shares the same packages, and two projects that need different versions of a library will conflict.
+Create one environment per project, and never commit it to Git because it can always be recreated.
+
+```bash
+python -m venv .venv
+```
+
+Activate it:
+
+| System | Command |
+|---|---|
+| Windows PowerShell | `.venv\Scripts\Activate.ps1` |
+| Windows CMD | `.venv\Scripts\activate.bat` |
+| Linux / macOS | `source .venv/bin/activate` |
+
+Leave it with `deactivate`.
+
+### Check which environment is active
+
+```python
+import sys
+
+print(sys.executable)                    # path of the running interpreter
+print(sys.prefix != sys.base_prefix)     # True inside a virtual environment
+```
+
+### 💼 Typical Workflow
+
+```text
+Create .venv
+     ↓
+Activate it
+     ↓
+Install dependencies
+     ↓
+Record dependencies
+     ↓
+Add .venv/ to .gitignore
+```
+
+---
+
+# 🎁 48. Python Packaging Basics
+
+**Packaging means describing a project in a standard way so that tools can build it and install it.**
+The modern standard is a `pyproject.toml` file in the project root.
+
+```text
+my_project/
+├── pyproject.toml
+├── README.md
+├── src/
+│   └── my_app/
+│       ├── __init__.py
+│       └── main.py
+└── tests/
+```
+
+```toml
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "my-app"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["requests>=2.31"]
+```
+
+Install the project in **editable** mode during development, so that code changes take effect without reinstalling:
+
+```bash
+python -m pip install -e .
+```
+
+### requirements.txt vs pyproject.toml
+
+| File | Purpose |
+|---|---|
+| `pyproject.toml` | Describes the project and the dependencies it needs |
+| `requirements.txt` | A plain list of packages to install, often with exact versions |
+
+**Note:** The *distribution* name (`my-app`) and the *import* name (`my_app`) can differ.
+
+---
+
+# 🧪 49. Module Design Best Practices
 
 ```text
 ✅ Keep modules focused.
@@ -1416,7 +1601,7 @@ Local Application
 
 ---
 
-# ⚠️ 47. Common Module and Package Mistakes
+# ⚠️ 50. Common Module and Package Mistakes
 
 ```text
 ❌ Naming your file random.py when importing the standard random module
@@ -1431,7 +1616,7 @@ Local Application
 
 ---
 
-# ⚠️ 48. Common File Handling Mistakes
+# ⚠️ 51. Common File Handling Mistakes
 
 ```text
 ❌ Forgetting to close files
@@ -1448,7 +1633,7 @@ Local Application
 
 ---
 
-# 💻 49. Where Will I Use These Concepts?
+# 💻 52. Where Will I Use These Concepts?
 
 | Concept | Real Project Use |
 |---|---|
@@ -1469,7 +1654,7 @@ Local Application
 
 ---
 
-# 🧑‍💻 50. Laptop-Level Practical Applications
+# 🧑‍💻 53. Laptop-Level Practical Applications
 
 These concepts are not only for backend development.
 
@@ -1504,7 +1689,7 @@ for file in current_dir.glob("*.py"):
 
 ---
 
-# 🧠 51. Import vs File System
+# 🧠 54. Import vs File System
 
 Do not confuse these two concepts:
 
@@ -1537,7 +1722,7 @@ This distinction is extremely useful when debugging `ModuleNotFoundError`.
 
 ---
 
-# 🔬 52. Import Mental Model
+# 🔬 55. Import Mental Model
 
 ```text
 You write:
@@ -1555,11 +1740,11 @@ Python checks sys.modules
              ↓
        Find module/package
              ↓
-           Load it
-             ↓
-       Execute top-level code
+      Create module object
              ↓
       Store in sys.modules
+             ↓
+     Execute top-level code
              ↓
         Bind the name
 ```
@@ -1568,7 +1753,7 @@ This is the core mental model to remember.
 
 ---
 
-# 🧠 53. File Handling Mental Model
+# 🧠 56. File Handling Mental Model
 
 ```text
 Path
@@ -1600,7 +1785,7 @@ Automatic cleanup
 
 ---
 
-# 🏆 54. Professional Engineering Perspective
+# 🏆 57. Professional Engineering Perspective
 
 When writing production Python, think beyond:
 
@@ -1640,7 +1825,7 @@ This is the difference between simply knowing Python syntax and engineering with
 
 ---
 
-# 🧪 55. Complete Practical Example
+# 🧪 58. Complete Practical Example
 
 ```python
 # Import standard-library modules required by this example.
@@ -1783,9 +1968,11 @@ For a real production application, the data layer would usually be replaced or e
 
 
 
-# Before considering Modules, Packages & File Handling complete, explain each of these without looking at the notes:
+# 🧪 59. Self-Test Questions
 
-```
+Before considering Modules, Packages & File Handling complete, explain each of these without looking at the notes:
+
+```text
 1. What is a Python module, and why do we need modules?
 
 2. What can a Python module contain?
@@ -1877,7 +2064,7 @@ For a real production application, the data layer would usually be replaced or e
 
 ```
 
-# 🎤 56. Interview Perspective
+# 🎤 60. Interview Perspective
 
 ### What is a module?
 
@@ -1940,7 +2127,7 @@ It provides an expressive, object-oriented, cross-platform API for filesystem pa
 
 ---
 
-# ⚡ 57. Quick Revision
+# ⚡ 61. Quick Revision
 
 ```text
 MODULE
@@ -2018,7 +2205,7 @@ Circular Import
 
 ---
 
-# 🧭 58. Final Mental Model
+# 🧭 62. Final Mental Model
 
 ```text
 PYTHON CODE ORGANIZATION
@@ -2065,7 +2252,7 @@ APPLICATION CONFIGURATION
 
 ---
 
-# ✅ 59. Mastery Checklist
+# ✅ 63. Mastery Checklist
 
 ```text
 MODULES
@@ -2141,6 +2328,12 @@ SYSTEM & CONFIGURATION
 ☐ Environment variables
 ☐ Configuration files
 ☐ Secrets handling
+
+DEPENDENCIES
+☐ pip
+☐ requirements.txt
+☐ Virtual environments
+☐ pyproject.toml
 
 PROFESSIONAL
 ☐ Project structure

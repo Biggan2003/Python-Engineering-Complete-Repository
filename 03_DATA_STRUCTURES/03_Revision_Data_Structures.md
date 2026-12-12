@@ -1,4 +1,4 @@
-# 🐍 Python Engineering --- 03. Data Structures --- Revision
+# 🐍 Python Engineering — 03. Data Structures — Revision
 
 > **Purpose:** This is the fast-revision companion to
 > `03_Data_Structures.md`.
@@ -71,12 +71,12 @@ different kinds of work.
 
 # 🧩 02. The Four Core Structures
 
-  Structure   Main Idea              Mutable   Duplicates   Positional Access
-  ----------- -------------------- --------- ------------ -------------------
-  `list`      Ordered collection         Yes          Yes                 Yes
-  `tuple`     Fixed sequence              No          Yes                 Yes
-  `set`       Unique collection          Yes           No                  No
-  `dict`      Key-value mapping          Yes     Keys: No              By key
+| Structure | Main Idea | Mutable | Duplicates | Positional Access |
+|---|---|---|---|---|
+| `list` | Ordered collection | Yes | Yes | Yes |
+| `tuple` | Fixed sequence | No | Yes | Yes |
+| `set` | Unique collection | Yes | No | No |
+| `dict` | Key-value mapping | Yes | Keys: No | By key |
 
 ### Quick Decision
 
@@ -346,6 +346,16 @@ sorted()
 → new result
 → original remains unchanged
 ```
+
+### `key=`
+
+``` python
+words = ["banana", "fig", "apple"]
+
+print(sorted(words, key=len))   # ['fig', 'apple', 'banana']
+```
+
+The sort is **stable**: equal keys keep their original order.
 
 ------------------------------------------------------------------------
 
@@ -838,6 +848,9 @@ student.update({
 
 Useful when several dictionary values need to be changed at once.
 
+`a | b` (Python 3.9+) returns a **new** merged dictionary; the right side
+wins for duplicate keys.
+
 ------------------------------------------------------------------------
 
 # 🗑️ 31. Dictionary `pop()`
@@ -920,6 +933,8 @@ dict.values()
 dict.items()
 → key + value
 ```
+
+Dictionaries keep **insertion order** (guaranteed since Python 3.7).
 
 ------------------------------------------------------------------------
 
@@ -1085,7 +1100,30 @@ zip()
 
 ------------------------------------------------------------------------
 
-# 🧬 40. Mutability
+# ⚡ 40. Comprehensions
+
+Build a new collection in one expression:
+
+``` python
+numbers = [1, 2, 3, 4]
+
+print([n ** 2 for n in numbers])            # [1, 4, 9, 16]
+print([n for n in numbers if n % 2 == 0])   # [2, 4]
+print({n: n ** 2 for n in numbers})         # {1: 1, 2: 4, 3: 9, 4: 16}
+print({n % 2 for n in numbers})             # {0, 1}
+```
+
+### Remember
+
+``` text
+if at the end             → filters items
+if ... else at the start  → chooses a value
+( ... for ... )           → generator, not a tuple
+```
+
+------------------------------------------------------------------------
+
+# 🧬 41. Mutability
 
 Mutable objects can be changed after creation.
 
@@ -1118,7 +1156,7 @@ Immutable
 
 ------------------------------------------------------------------------
 
-# 🧬 41. Aliasing
+# 🧬 42. Aliasing
 
 Two variables can reference the same object.
 
@@ -1151,7 +1189,7 @@ b ─────┘
 
 ------------------------------------------------------------------------
 
-# 🆚 42. `==` vs `is`
+# 🆚 43. `==` vs `is`
 
 `==` compares values.
 
@@ -1181,7 +1219,7 @@ is → same object?
 
 ------------------------------------------------------------------------
 
-# 📋 43. Shallow Copy
+# 📋 44. Shallow Copy
 
 A shallow copy creates a new outer object but nested objects may still
 be shared.
@@ -1206,7 +1244,7 @@ shared nested objects
 
 ------------------------------------------------------------------------
 
-# 🧬 44. Deep Copy
+# 🧬 45. Deep Copy
 
 A deep copy recursively copies nested objects.
 
@@ -1232,7 +1270,7 @@ new nested objects
 
 ------------------------------------------------------------------------
 
-# #️⃣ 45. Hashability
+# #️⃣ 46. Hashability
 
 Hashable objects can be used as:
 
@@ -1260,18 +1298,18 @@ because lists are unhashable.
 
 ------------------------------------------------------------------------
 
-# ⚙️ 46. Performance Intuition
+# ⚙️ 47. Performance Intuition
 
 Typical average-case behaviour:
 
-  Operation          List      Set     Dict
-  -------------- -------- -------- --------
-  Index access       O(1)      N/A      N/A
-  Membership         O(n)   O(1)\*   O(1)\*
-  Key lookup          N/A      N/A   O(1)\*
-  Append           O(1)\*   O(1)\*   O(1)\*
+| Operation | List | Set | Dict |
+|---|---|---|---|
+| Index access | O(1) | N/A | N/A |
+| Membership | O(n) | O(1)\* | O(1)\* |
+| Lookup by key | N/A | N/A | O(1)\* |
+| Add one item | O(1)\* | O(1)\* | O(1)\* |
 
-`*` means typical average-case behaviour.
+`*` means average-case or, for `append()`, amortized behaviour.
 
 ### Key idea
 
@@ -1288,7 +1326,7 @@ Need positional access?
 
 ------------------------------------------------------------------------
 
-# 🎯 47. Choosing the Right Structure
+# 🎯 48. Choosing the Right Structure
 
 ``` text
 Need order?
@@ -1334,7 +1372,7 @@ Performance requirements
 
 ------------------------------------------------------------------------
 
-# 🧠 48. Most Important Comparisons
+# 🧠 49. Most Important Comparisons
 
 ### List vs Tuple
 
@@ -1425,7 +1463,7 @@ is → object identity
 
 ------------------------------------------------------------------------
 
-# 🚨 49. Common Mistakes
+# 🚨 50. Common Mistakes
 
 ``` python
 # Empty set
@@ -1469,9 +1507,17 @@ numbers.discard(value)
 
 when absence is acceptable.
 
+``` python
+# Repeated nested list: every row is the SAME object
+grid = [[0] * 3] * 2
+
+# Independent rows
+grid = [[0] * 3 for _ in range(2)]
+```
+
 ------------------------------------------------------------------------
 
-# 🎤 50. Interview Quick Fire
+# 🎤 51. Interview Quick Fire
 
 ``` text
 Q: What is a list?
@@ -1540,7 +1586,7 @@ A: An object can provide a stable hash suitable for hash-based structures.
 
 ------------------------------------------------------------------------
 
-# ⚡ 51. One-Minute Revision Map
+# ⚡ 52. One-Minute Revision Map
 
 ``` text
                     DATA STRUCTURES
@@ -1591,7 +1637,7 @@ ITERATION HELPERS
 
 ------------------------------------------------------------------------
 
-# ✅ 52. Revision Checklist
+# ✅ 53. Revision Checklist
 
 ``` text
 FOUNDATIONS
@@ -1672,6 +1718,7 @@ OBJECT BEHAVIOUR
 ITERATION
 ☐ enumerate()
 ☐ zip()
+☐ List / dict / set comprehensions
 
 SELECTION
 ☐ Know when to use list

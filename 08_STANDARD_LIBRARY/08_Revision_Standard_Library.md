@@ -304,6 +304,16 @@ now_utc = datetime.now(timezone.utc)
 print(now_utc)
 ```
 
+Named zones use `zoneinfo`:
+
+```python
+from zoneinfo import ZoneInfo
+
+print(now_utc.astimezone(ZoneInfo("Asia/Dhaka")))
+```
+
+`datetime.utcnow()` is deprecated since Python 3.12; use `datetime.now(timezone.utc)`. On Windows, `zoneinfo` needs the `tzdata` package.
+
 ---
 
 # 📅 11. `calendar`
@@ -427,10 +437,11 @@ Special care is required when commands contain untrusted input, especially when 
 
 ```python
 import subprocess
+import sys
 
 # Run an external command without invoking a shell.
 result = subprocess.run(
-    ["python", "--version"],
+    [sys.executable, "--version"],
     capture_output=True,
     text=True,
     check=True,
@@ -547,6 +558,8 @@ for pair in combinations(items, 2):
     print(pair)
 ```
 
+⚠️ `groupby()` groups only neighbouring items: sort by the same key first.
+
 ---
 
 # 🔧 23. `functools`
@@ -594,6 +607,8 @@ def fibonacci(n):
 
 print(fibonacci(20))
 ```
+
+Arguments must be **hashable**. `@cache` is the short form of `@lru_cache(maxsize=None)`.
 
 ---
 

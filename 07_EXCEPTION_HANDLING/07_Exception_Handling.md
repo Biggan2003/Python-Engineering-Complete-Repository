@@ -441,6 +441,28 @@ except ValueError as error:
     print(error)
 ```
 
+### ⚠️ The name disappears after the block
+
+Python deletes the `as` name when the `except` block ends. Save the exception under another name if you need it later.
+
+```python
+saved = None
+
+try:
+    int("abc")
+except ValueError as error:
+    saved = error
+
+# print(error)   # NameError
+print(type(saved).__name__)
+```
+
+Output:
+
+```text
+ValueError
+```
+
 ---
 
 # ➡️ 17. `else`
@@ -496,6 +518,29 @@ finally:
     if file is not None:
         file.close()
 ```
+
+### ⚠️ Do not `return` inside `finally`
+
+A `return` in `finally` silently discards an active exception and replaces any earlier return value.
+
+```python
+def risky():
+    try:
+        return 1 / 0
+    finally:
+        return "hidden"   # the ZeroDivisionError is lost
+
+
+print(risky())
+```
+
+Output:
+
+```text
+hidden
+```
+
+Python 3.14 and later emit a `SyntaxWarning` for this pattern.
 
 ---
 
@@ -650,6 +695,41 @@ original cause
 RuntimeError
     ↓
 higher-level meaning
+```
+
+### Hiding the original error
+
+When the low-level cause would only confuse the caller, `from None` removes it from the traceback.
+
+```python
+def get_setting(settings, name):
+    try:
+        return settings[name]
+    except KeyError:
+        raise ValueError(f"Unknown setting: {name}") from None
+```
+
+Use it deliberately. During debugging the original cause is usually valuable.
+
+### Adding context without a new exception
+
+Since Python 3.11, `add_note()` attaches extra information that appears in the traceback.
+
+```python
+try:
+    try:
+        int("abc")
+    except ValueError as error:
+        error.add_note("While reading row 7 of students.csv")
+        raise
+except ValueError as error:
+    print(error.__notes__)
+```
+
+Output:
+
+```text
+['While reading row 7 of students.csv']
 ```
 
 ---

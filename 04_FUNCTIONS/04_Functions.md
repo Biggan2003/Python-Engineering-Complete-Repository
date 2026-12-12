@@ -1,4 +1,4 @@
-# 🐍 Python Engineering --- 04. Functions
+# 🐍 Python Engineering — 04. Functions
 
 > **Goal:** Understand Python functions deeply enough to write reusable,
 > readable, maintainable code and to reason about parameters, arguments,
@@ -433,6 +433,28 @@ Calls can reuse that object
 This is one of the most important Python-specific function behaviours to
 remember.
 
+### See it happen
+
+``` python
+def add_item(item, items=[]):
+    items.append(item)
+    return items
+
+
+print(add_item("a"))
+print(add_item("b"))
+```
+
+Output:
+
+``` text
+['a']
+['a', 'b']
+```
+
+The second call was expected to return `['b']`, but both calls used the
+same default list.
+
 ------------------------------------------------------------------------
 
 # 📦 11. `*args`
@@ -511,8 +533,9 @@ keyword arguments
    dictionary
 ```
 
-The name `kwargs` is conventional; `**` provides the unpacking/packing
-behaviour.
+The name `kwargs` is conventional; in a function definition, `**` provides
+the packing behaviour. In a call, `**` does the opposite and unpacks a
+mapping.
 
 ------------------------------------------------------------------------
 
@@ -857,8 +880,20 @@ Output:
 1
 ```
 
-Without `global`, the assignment would be treated as involving a local
-binding.
+Without `global`, the assignment makes `count` a **local** name for the
+whole function body. `count += 1` then tries to read that local name
+before it has a value:
+
+``` python
+count = 0
+
+
+def increment():
+    count += 1
+
+
+# increment()   # UnboundLocalError
+```
 
 ### Engineering Tip
 
@@ -948,6 +983,13 @@ A lambda is limited to a single expression.
 
 It is most useful when a small function is needed temporarily,
 especially with functions such as `sorted()`, `map()`, and `filter()`.
+
+### Style note
+
+Assigning a lambda to a name, as in the example above, is fine for
+learning. In real code PEP 8 recommends `def` instead, because a `def`
+function has a proper name in tracebacks. Keep lambdas for short,
+unnamed arguments such as `key=`.
 
 ------------------------------------------------------------------------
 
@@ -1097,6 +1139,18 @@ Do not use recursion merely because it looks elegant.
 
 For many problems, iteration is clearer and more memory-efficient in
 Python.
+
+The limit is configurable, and CPython's default is 1000:
+
+``` python
+import sys
+
+print(sys.getrecursionlimit())
+```
+
+Note that a base case must also be *reachable*. The `factorial()` above
+never reaches `n == 0` for a negative number, so production code should
+reject negative input first.
 
 ------------------------------------------------------------------------
 
@@ -1363,6 +1417,38 @@ multiplier(2)
 Closures become especially important when learning decorators and
 advanced function patterns.
 
+### ⚠️ Late binding trap
+
+A closure remembers the **variable**, not the value it had when the
+function was created.
+
+``` python
+functions = [lambda: i for i in range(3)]
+
+print([function() for function in functions])
+```
+
+Output:
+
+``` text
+[2, 2, 2]
+```
+
+By the time the functions run, the loop has finished and `i` is `2`. Bind
+the current value with a default argument:
+
+``` python
+functions = [lambda i=i: i for i in range(3)]
+
+print([function() for function in functions])
+```
+
+Output:
+
+``` text
+[0, 1, 2]
+```
+
 ------------------------------------------------------------------------
 
 # 🧩 35. Argument Unpacking
@@ -1471,7 +1557,7 @@ Invalid:
 
 ``` python
 def function(
-    positional_or_keyword,
+    positional_only,
     /,
     positional_or_keyword,
     *,
@@ -1525,7 +1611,7 @@ Reading signatures accurately is an important professional Python skill.
 
 ------------------------------------------------------------------------
 
-# 🧪 39. Practical Example --- Reusable Calculator
+# 🧪 39. Practical Example — Reusable Calculator
 
 ``` python
 def calculate(a, b, operation):
@@ -1568,7 +1654,7 @@ program.
 
 ------------------------------------------------------------------------
 
-# 🧪 40. Practical Example --- Higher-Order Processing
+# 🧪 40. Practical Example — Higher-Order Processing
 
 ``` python
 def apply_operation(numbers, operation):
@@ -1603,7 +1689,7 @@ That demonstrates why Python's first-class function model is powerful.
 
 # 🚨 41. Common Mistakes
 
-## Mistake 1 --- Forgetting the function call
+## Mistake 1 — Forgetting the function call
 
 ``` python
 def greet():
@@ -1623,7 +1709,7 @@ greet()
 
 ------------------------------------------------------------------------
 
-## Mistake 2 --- Confusing `print()` with `return`
+## Mistake 2 — Confusing `print()` with `return`
 
 ``` python
 def add(a, b):
@@ -1641,7 +1727,7 @@ def add(a, b):
 
 ------------------------------------------------------------------------
 
-## Mistake 3 --- Mutable default arguments
+## Mistake 3 — Mutable default arguments
 
 Avoid:
 
@@ -1660,7 +1746,7 @@ def add_item(item, items=None):
 
 ------------------------------------------------------------------------
 
-## Mistake 4 --- Overusing global state
+## Mistake 4 — Overusing global state
 
 Global mutable state can make functions harder to test and reason about.
 
@@ -1673,14 +1759,14 @@ def calculate(price, tax):
 
 ------------------------------------------------------------------------
 
-## Mistake 5 --- Missing recursion base case
+## Mistake 5 — Missing recursion base case
 
 A recursive function must have a stopping condition that can actually be
 reached.
 
 ------------------------------------------------------------------------
 
-## Mistake 6 --- Assuming type annotations enforce types
+## Mistake 6 — Assuming type annotations enforce types
 
 ``` python
 def add(a: int, b: int) -> int:
@@ -1691,7 +1777,7 @@ The annotation alone does not perform runtime validation.
 
 ------------------------------------------------------------------------
 
-## Mistake 7 --- Wrong argument order
+## Mistake 7 — Wrong argument order
 
 A call can be syntactically valid but logically wrong:
 
@@ -1803,31 +1889,31 @@ Parameters after `*` are keyword-only.
 
 # 📊 43. Quick Reference Table
 
-  Concept                 Quick Recall
-  ----------------------- -------------------------------------
-  `def`                   Define a function
-  `function()`            Call a function
-  Parameter               Name in definition
-  Argument                Value in call
-  Positional argument     Matched by position
-  Keyword argument        Matched by name
-  Default argument        Used when omitted
-  `*args`                 Extra positional arguments → tuple
-  `**kwargs`              Extra keyword arguments → dict
-  `return`                Send result + exit
-  No explicit return      `None`
-  `global`                Rebind module-level name
-  `nonlocal`              Rebind enclosing-function name
-  `lambda`                Small anonymous function expression
-  Recursion               Function calls itself
-  Annotation              Type/documentation metadata
-  First-class function    Function treated as an object
-  Higher-order function   Accepts/returns functions
-  Closure                 Retains enclosing state
-  `/`                     Positional-only separator
-  `*`                     Keyword-only separator
-  `*iterable`             Positional argument unpacking
-  `**mapping`             Keyword argument unpacking
+| Concept | Quick Recall |
+|---|---|
+| `def` | Define a function |
+| `function()` | Call a function |
+| Parameter | Name in definition |
+| Argument | Value in call |
+| Positional argument | Matched by position |
+| Keyword argument | Matched by name |
+| Default argument | Used when omitted |
+| `*args` | Extra positional arguments → tuple |
+| `**kwargs` | Extra keyword arguments → dict |
+| `return` | Send result + exit |
+| No explicit return | `None` |
+| `global` | Rebind module-level name |
+| `nonlocal` | Rebind enclosing-function name |
+| `lambda` | Small anonymous function expression |
+| Recursion | Function calls itself |
+| Annotation | Type/documentation metadata |
+| First-class function | Function treated as an object |
+| Higher-order function | Accepts/returns functions |
+| Closure | Retains enclosing state |
+| `/` | Positional-only separator |
+| `*` | Keyword-only separator |
+| `*iterable` | Positional argument unpacking |
+| `**mapping` | Keyword argument unpacking |
 
 ------------------------------------------------------------------------
 
@@ -2038,7 +2124,7 @@ async functions
 
 # 🏁 48. Chapter Completion
 
-Before moving forward, you should be able to explain---not merely
+Before moving forward, you should be able to explain — not merely
 memorize:
 
 ``` text

@@ -300,6 +300,29 @@ now_utc = datetime.now(timezone.utc)
 print(now_utc)
 ```
 
+### Named time zones with `zoneinfo`
+
+Use `zoneinfo` (Python 3.9+) for real-world zones, including daylight-saving rules.
+
+```python
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+meeting = datetime(2026, 8, 1, 12, 0, tzinfo=timezone.utc)
+
+print(meeting.astimezone(ZoneInfo("Asia/Dhaka")))
+```
+
+Output:
+
+```text
+2026-08-01 18:00:00+06:00
+```
+
+On Windows, install the time-zone database once with `python -m pip install tzdata`.
+
+**Avoid `datetime.utcnow()`.** It returns a *naive* datetime and is deprecated since Python 3.12. Use `datetime.now(timezone.utc)`.
+
 ---
 
 # 📅 10. `calendar`
@@ -335,10 +358,11 @@ import os
 print(os.getcwd())
 
 # Read an environment variable.
-home = os.environ.get("HOME")
-
-print(home)
+# get() returns None when the variable does not exist.
+print(os.environ.get("APP_ENV"))
 ```
+
+**Tip:** Environment variable names differ between systems. For example, `HOME` normally exists on Linux and macOS but not on Windows. For the home directory, use `pathlib.Path.home()`, which works everywhere.
 
 ---
 
@@ -430,10 +454,12 @@ Care must be taken with untrusted input because shell invocation can create comm
 
 ```python
 import subprocess
+import sys
 
 # Execute a simple external command without invoking a shell.
+# sys.executable is the exact interpreter running this program.
 result = subprocess.run(
-    ["python", "--version"],
+    [sys.executable, "--version"],
     capture_output=True,
     text=True,
     check=True,
@@ -549,6 +575,30 @@ for pair in pairs:
     print(pair)
 ```
 
+### Three everyday tools
+
+```python
+from itertools import chain, groupby, islice
+
+print(list(chain([1, 2], [3])))
+print(list(islice(range(1_000_000), 3)))
+
+words = ["bat", "apple", "ant"]
+for letter, group in groupby(sorted(words), key=lambda word: word[0]):
+    print(letter, list(group))
+```
+
+Output:
+
+```text
+[1, 2, 3]
+[0, 1, 2]
+a ['ant', 'apple']
+b ['bat']
+```
+
+⚠️ `groupby()` groups only **neighbouring** items, so sort by the same key first. Also remember that an iterator can be consumed only once.
+
 ---
 
 # 🔧 22. `functools`
@@ -595,6 +645,11 @@ def fibonacci(n):
 
 print(fibonacci(20))
 ```
+
+### Remember
+
+- All arguments must be **hashable**, so passing a list raises `TypeError`.
+- `@cache` (Python 3.9+) is a shorter form of `@lru_cache(maxsize=None)`: an unlimited cache that never discards entries.
 
 ---
 
@@ -787,10 +842,8 @@ Instead, they help developers, IDEs, linters, static type checkers, and document
 Type hints become increasingly valuable as a project grows because they make function contracts and data structures easier to reason about.
 
 ```python
-from typing import List
-
-
-def calculate_total(values: List[float]) -> float:
+# Built-in collections can be used directly as generic types.
+def calculate_total(values: list[float]) -> float:
     # Return the sum while documenting the expected types.
     return sum(values)
 
@@ -798,12 +851,13 @@ def calculate_total(values: List[float]) -> float:
 print(calculate_total([10.5, 20.0, 5.5]))
 ```
 
-Modern Python can often use built-in generic syntax:
+Older code often contains:
 
 ```python
-def calculate_total(values: list[float]) -> float:
-    return sum(values)
+from typing import Dict, List, Optional
 ```
+
+`List[int]` and `Dict[str, int]` are deprecated aliases of `list[int]` and `dict[str, int]` (Python 3.9+). `Optional[str]` is still valid, but `str | None` (Python 3.10+) is usually clearer.
 
 ---
 
@@ -840,6 +894,8 @@ def find_user(user_id: int) -> dict[str, str] | None:
 
     return None
 ```
+
+**Note:** Python 3.12 added the `type` statement (`type UserId = int`), which replaces the now deprecated `TypeAlias`.
 
 ---
 
@@ -1061,8 +1117,12 @@ Prefer:
 ```python
 import logging
 
+logging.basicConfig(level=logging.INFO)
+
 logging.info("Application started")
 ```
+
+Without configuration the default level is `WARNING`, so `logging.info()` prints nothing.
 
 ---
 
